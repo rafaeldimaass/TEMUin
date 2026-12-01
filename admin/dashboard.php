@@ -139,20 +139,20 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
 
           <?php foreach ($daftarTim as $tim): ?>
             <tr>
+              <td class="role-cell">
+                <div class="profile-cell">
+                  <!-- <div class="avatar avatar-blue"><?= htmlspecialchars(strtoupper(substr($tim['nama_ketua'] ?? '', 0, 2)), ENT_QUOTES, 'UTF-8') ?></div> -->
+                  <span class="applicant-name"><?= htmlspecialchars($tim['nama_ketua'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
+                </div>
+              </td>
               <td>
-                <div class="applicant-name">
+              <div class="applicant-name">
                   <p><?= htmlspecialchars($tim['nama_tim'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
               </td>
               <td>
                 <div class="applicant-name">
                   <p><?= htmlspecialchars($tim['nama_lomba'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
-                </div>
-              </td>
-              <td class="role-cell">
-                <div class="profile-cell">
-                  <!-- <div class="avatar avatar-blue"><?= htmlspecialchars(strtoupper(substr($tim['nama_ketua'] ?? '', 0, 2)), ENT_QUOTES, 'UTF-8') ?></div> -->
-                  <span class="applicant-name"><?= htmlspecialchars($tim['nama_ketua'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
               </td>
               <td><span class="badge badge-blue"><?= htmlspecialchars($tim['kategori'] ?? '', ENT_QUOTES, 'UTF-8') ?></span></td>

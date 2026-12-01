@@ -14,6 +14,11 @@ if (!isset($base)) {
 	$base = $__rel === '' ? '' : str_repeat('../', substr_count($__rel, '/') + 1);
 }
 
+$registerOld = $_SESSION['register_old'] ?? [];
+$namaLama = $registerOld['nama'] ?? '';
+$emailLama = $registerOld['email'] ?? '';
+unset($_SESSION['register_old']);
+
 $page_title = 'Register | TEMUin';
 ?>
 
@@ -81,45 +86,78 @@ $page_title = 'Register | TEMUin';
 			</div>
 		</div>
 
-		<div class="right-section">
-			<div class="login-card">
+		<div class="right-section" style="display: flex; flex-direction: column; align-items: center;">
+			<div class="login-heading" style="position: static; flex-shrink: 0; width: min(440px, calc(100% - 48px)); max-width: 100%; text-align: left; margin: 0 0 20px 0; color: white;">
 				<h2>Buat Akun TEMUin</h2>
 				<p>Daftar dan mulai temukan tim terbaikmu!</p>
+			</div>
+
+			<div class="login-card">
 				<?php
-				if (isset($_SESSION['flash'])) {
-					echo '<div style="color: red; margin-bottom: 15px;">' . htmlspecialchars($_SESSION['flash']['pesan'] ?? '', ENT_QUOTES, 'UTF-8') . '</div>';
-					unset($_SESSION['flash']);
+				if (!empty($_SESSION['register_error'])) {
+				?>
+					<div class="alert-error" role="alert">
+						<?php echo htmlspecialchars($_SESSION['register_error'], ENT_QUOTES, 'UTF-8'); ?>
+					</div>
+				<?php
+					unset($_SESSION['register_error']);
 				}
 				?>
 				<form action="proses-register.php" method="POST">
 					<div class="form-group">
-						<label for="nama">Nama</label>
-						<div class="input-wrapper">
-							<i class="fa-solid fa-user"></i>
-							<input type="text" id="nama" name="nama" placeholder="Masukkan nama lengkap" autocomplete="name" required>
+
+						<div class="input-group">
+							<label for="nama">Nama</label>
+							<div class="input-wrapper">
+								<i class="fa-solid fa-user"></i>
+								<input
+									type="text"
+									id="nama"
+									name="nama"
+									value="<?php echo htmlspecialchars($namaLama, ENT_QUOTES, 'UTF-8'); ?>"
+									placeholder="Masukkan nama lengkap"
+									autocomplete="name"
+									required>
+							</div>
 						</div>
 
-						<label for="email">Email</label>
-						<div class="input-wrapper">
-							<i class="fa-solid fa-at"></i>
-							<input type="email" id="email" name="email" placeholder="Masukkan email" autocomplete="email" required>
+						<div class="input-group">
+							<label for="email">Email</label>
+							<div class="input-wrapper">
+								<i class="fa-solid fa-at"></i>
+								<input
+									type="email"
+									id="email"
+									name="email"
+									value="<?php echo htmlspecialchars($emailLama, ENT_QUOTES, 'UTF-8'); ?>"
+									placeholder="Masukkan email"
+									autocomplete="email"
+									required>
+							</div>
 						</div>
 
 						<div class="input-group">
 							<label for="password">Password</label>
 							<div class="input-wrapper">
 								<i class="fa-solid fa-lock"></i>
-								<input type="password" id="password" name="password" placeholder="Buat password" autocomplete="new-password" required>
+								<input
+									type="password"
+									id="password"
+									name="password"
+									placeholder="Buat password"
+									autocomplete="new-password"
+									required>
 								<button type="button" id="togglePassword" aria-label="Tampilkan atau sembunyikan password">
 									<i class="fa-solid fa-eye" id="eyeIcon"></i>
 								</button>
 							</div>
 						</div>
-
 						<button type="submit" class="btn-login">Daftar</button>
 					</div>
 				</form>
-				<p>Sudah punya akun? <a href="login.php">Login</a></p>
+				<div class="regist-link" style="text-align: center;">
+					<small style="color: white;">Sudah punya akun? <a href="login.php" style="color: orange; cursor: pointer;"><u>Klik di sini</u></a> untuk login.</small>
+				</div>
 				<script src="<?php echo htmlspecialchars($base, ENT_QUOTES, 'UTF-8'); ?>assets/js/script.js"></script>
 			</div>
 		</div>

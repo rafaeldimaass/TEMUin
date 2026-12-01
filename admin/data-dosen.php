@@ -114,7 +114,7 @@ try {
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody style="font-size: 12px; font-weight: 500; color: #1f2937;">
                     <?php if (empty($list_dosen)): ?>
                         <tr>
                             <td colspan="8" class="text-center" style="padding: 20px;">Belum ada data dosen yang tersedia.</td>

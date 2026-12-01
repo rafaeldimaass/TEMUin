@@ -108,7 +108,7 @@ $totalUser = count($User);
               <th class="text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody>
+                <tbody style="font-size: 12px; font-weight: 500; color: #1f2937;">
             <?php if (empty($User)): ?>
               <tr>
                 <td colspan="6" class="text-center" style="padding: 20px;">Belum ada data pengguna.</td>

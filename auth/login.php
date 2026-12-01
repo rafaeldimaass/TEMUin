@@ -92,10 +92,12 @@ $page_title = "Login - TEMUin";
             </div>
         </div>
 
-        <div class="right-section">
+        <div class="right-section" style="display: flex; flex-direction: column; align-items: center;">
+            <div class="login-heading" style="position: static; flex-shrink: 0; width: min(440px, calc(100% - 48px)); max-width: 100%; text-align: left; margin: 0 0 20px 0; color: white;">
+                <h2 style="margin: 0 0 4px 0;">Selamat Datang Kembali</h2>
+                <p style="margin: 0;">Mulai raih prestasimu sekarang!🥇</p>
+            </div>
             <div class="login-card">
-                <h2>Selamat Datang Kembali!</h2>
-                <p>Mulai raih prestasimu sekarang!</p>
                 <?php
                 if (isset($_SESSION['flash'])) {
                     echo '<div style="color: red; margin-bottom: 15px;">' . htmlspecialchars($_SESSION['flash']['pesan']) . '</div>';
@@ -104,10 +106,12 @@ $page_title = "Login - TEMUin";
                 ?>
                 <form action="proses-login.php" method="POST">
                     <div class="form-group">
-                        <label for="email">Email</label>
-                        <div class="input-wrapper">
-                            <i class="fa-solid fa-at"></i>
-                            <input type="email" id="email" name="email" placeholder="Masukkan email" required>
+                        <div class="input-group">
+                            <label for="email">Email</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-at"></i>
+                                <input type="email" id="email" name="email" placeholder="Masukkan email" required>
+                            </div>
                         </div>
                         <div class="input-group">
                             <label for="password">Password</label>
@@ -120,13 +124,13 @@ $page_title = "Login - TEMUin";
                             </div>
 
                             <div class="forgot-password">
-                                <a href="#">Forgot password?</a>
-                            </div>
-                            <div class="regist-link">
-                                <small>Belum punya akun? <a href="register.php" style="color: white; cursor: pointer;"><u>Klik di sini</u></a> untuk register.</small>
+                                <a href="forgot_password.php">Lupa password?</a>
                             </div>
                         </div>
                         <button type="submit" class="btn-login">Login</button>
+                    </div>
+                    <div class="regist-link" style="text-align: center;">
+                        <small style="color: white;">Belum punya akun? <a href="register.php" style="color: orange; cursor: pointer;"><u>Klik di sini</u></a> untuk register.</small>
                     </div>
                 </form>
                 <script src="<?php echo $base; ?>assets/js/script.js"></script>

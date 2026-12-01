@@ -109,9 +109,17 @@ if ($fotoProfil !== '') {
       </nav>
 
       <div class="actions">
-        <button class="avatar" type="button" aria-label="Akun saya" title="<?= htmlspecialchars($namaUser, ENT_QUOTES, 'UTF-8') ?>" onclick="window.location.href='<?= $base; ?>profile/profile.php'">
+        <button class="avatar" type="button" aria-label="Akun saya" title="<?= htmlspecialchars($namaUser, ENT_QUOTES, 'UTF-8') ?>" onclick="window.location.href='<?= $base; ?>profile/profile.php'" style="
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 50%;
+  ">
           <?php if (!empty($fotoProfil)): ?>
-            <img src="<?= htmlspecialchars($fotoProfil, ENT_QUOTES, 'UTF-8') ?>" alt="Path: <?= htmlspecialchars($namaUser, ENT_QUOTES, 'UTF-8') ?>" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+            <img src="<?= htmlspecialchars($fotoProfil, ENT_QUOTES, 'UTF-8' ) ?>" alt="Path: <?= htmlspecialchars($namaUser, ENT_QUOTES, 'UTF-8') ?>" 
+            style="width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 50%; object-fit: cover; object-position: center 90%;">
           <?php else: ?>
             <?= htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') ?>
           <?php endif; ?>

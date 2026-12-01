@@ -37,17 +37,17 @@ $tim_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <link rel="stylesheet" href="../assets/css/global.css">
 <link rel="stylesheet" href="../assets/css/components.css">
 
-<div class="page-head">
+<div class="page-head" style="display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem;">
     <div>
         <h1>Temuin Tim</h1>
         <p>Temukan tim yang cocok dengan minat dan bakatmu, atau kelola timmu sendiri.</p>
     </div>
+    <div class="btn-management-tim">
+        <?php if (isset($_SESSION['role']) && $_SESSION['role'] !== 'dosen'): ?>
+            <a class="btn btn-navy" href="../tim/kelola-tim.php">Kelola Tim saya</a>
+        <?php endif; ?>
     </div>
-   <div class="btn-management-tim">
-    <?php if (isset($_SESSION['role']) && $_SESSION['role'] !== 'dosen'): ?>
-        <a class="btn btn-navy" href="../tim/kelola-tim.php">Kelola Tim saya</a>
-    <?php endif; ?>
-    </div>
+</div>
 
 <div class="toolbar">
     <form action="" method="GET">

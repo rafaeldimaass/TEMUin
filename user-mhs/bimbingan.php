@@ -128,29 +128,6 @@ if (isset($_GET['submitted']) && $_GET['submitted'] === '1') {
     $successMsg = "Pengajuan bimbingan berhasil dikirim dan menunggu tinjauan dosen.";
 }
 
-// 5. Ambil riwayat pengajuan bimbingan milik tim mahasiswa ini
-$riwayatPengajuan = [];
-try {
-    $stmtRiwayat = $pdo->prepare("
-        SELECT
-            pb.id,
-            pb.proposal,
-            pb.status,
-            pb.created_at,
-            tl.nama_tim,
-            tl.nama_lomba,
-            ud.nama AS nama_dosen
-        FROM pengajuan_bimbingan pb
-        JOIN tim_lomba tl ON pb.tim_id = tl.id
-        LEFT JOIN users ud ON pb.dosen_id = ud.id
-        WHERE tl.ketua_id = :ketua_id
-        ORDER BY pb.created_at DESC
-    ");
-    $stmtRiwayat->execute([':ketua_id' => $userId]);
-    $riwayatPengajuan = $stmtRiwayat->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
-    $errorMsg = $errorMsg ?: "Gagal memuat riwayat pengajuan: " . $e->getMessage();
-}
 
 $fotoProfil = trim((string) ($dosenDipilih['profil_dosen'] ?? ''));
 if ($fotoProfil !== '') {
@@ -177,13 +154,6 @@ require_once __DIR__ . '/../includes/header.php';
 <link rel="stylesheet" href="../assets/css/components.css">
 <link rel="stylesheet" href="../assets/css/pages/tim.css">
 
-<div class="page-head">
-    <div>
-        <h1>Ajukan Bimbingan</h1>
-        <p>Pilih tim dan dosen pembimbing, lalu lampirkan tautan proposal atau dokumen lomba.</p>
-    </div>
-</div>
-
 <?php if ($errorMsg !== ''): ?>
     <div class="alert alert-danger" role="alert">
         <?= htmlspecialchars($errorMsg) ?>
@@ -193,6 +163,13 @@ require_once __DIR__ . '/../includes/header.php';
         <?= htmlspecialchars($successMsg) ?>
     </div>
 <?php endif; ?>
+
+<div class="page-head">
+    <div>
+        <h1>Ajukan Bimbingan</h1>
+        <p>Pilih tim dan dosen pembimbing, lalu lampirkan tautan proposal atau dokumen lomba.</p>
+    </div>
+</div>
 
 
 <!-- <div class="team-header-card"> -->
@@ -273,66 +250,6 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     </form>
 <!-- </div> -->
-
-<div class="table-card" style="margin-top: 24px;">
-    <div class="table-card-header">
-        <h3 class="table-card-title">Riwayat Pengajuan Bimbingan</h3>
-        <span class="table-card-count"><?= count($riwayatPengajuan) ?> Pengajuan</span>
-    </div>
-
-    <div class="table-responsive">
-        <table class="table-admin">
-            <thead>
-                <tr>
-                    <th>Nama Tim & Nama Lomba</th>
-                    <th>Dosen Pembimbing</th>
-                    <th>Proposal</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (count($riwayatPengajuan) > 0): ?>
-                    <?php foreach ($riwayatPengajuan as $row):
-                        $st = strtolower(trim((string) ($row['status'] ?? 'menunggu')));
-                        $prop = trim((string) ($row['proposal'] ?? ''));
-                    ?>
-                        <tr>
-                            <td>
-                                <b><?= htmlspecialchars($row['nama_tim']) ?></b><br>
-                                <small style="color: #666;"><?= htmlspecialchars($row['nama_lomba']) ?></small>
-                            </td>
-                            <td><?= htmlspecialchars($row['nama_dosen'] ?? '-') ?></td>
-                            <td>
-                                <?php if (filter_var($prop, FILTER_VALIDATE_URL)): ?>
-                                    <a href="<?= htmlspecialchars($prop) ?>" target="_blank" rel="noopener noreferrer" class="btn-link">
-                                        Lihat Proposal
-                                    </a>
-                                <?php else: ?>
-                                    <?= htmlspecialchars($prop) ?>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <?php if ($st === 'diterima'): ?>
-                                    <span class="badge badge-green">Diterima</span>
-                                <?php elseif ($st === 'ditolak'): ?>
-                                    <span class="badge">Ditolak</span>
-                                <?php else: ?>
-                                    <span class="badge badge-blue">Menunggu</span>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="4" style="text-align: center; padding: 20px; color: #666;">
-                            Belum ada pengajuan bimbingan yang dikirim.
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-</div>
 
 <?php
 require_once __DIR__ . '/../includes/footer.php';

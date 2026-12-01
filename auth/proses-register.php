@@ -16,6 +16,12 @@ $role = strtolower(trim($_POST['role'] ?? 'mahasiswa'));
 
 $allowedRoles = ['mahasiswa', 'dosen', 'admin'];
 
+
+$_SESSION['register_old'] = [
+    'nama' => $nama,
+    'email' => $email,
+];
+
 if ($nama === '' || $email === '' || $password === '') {
     $_SESSION['register_error'] = 'Semua field wajib diisi.';
     header('Location: register.php');
