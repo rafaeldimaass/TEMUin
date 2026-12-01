@@ -21,6 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $skill_keahlian = $_POST['skill'] ?? '';
     $portofolio     = $_POST['portofolio'] ?? '';
     $tentang_saya   = $_POST['tentang_saya'] ?? '';
+    $no_wa          = $_POST['no_wa'] ?? '';
 
     // Tabel berdasarkan role
     $tabelProfil = $isDosen ? 'profil_dosen' : 'profil_mahasiswa';
@@ -62,8 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $profil = $stmtProfil->fetch(PDO::FETCH_ASSOC) ?: [];
 
         // 1. Update nama di tabel USERS
-        $stmtUser = $pdo->prepare("UPDATE users SET nama = ? WHERE id = ?");
-        $stmtUser->execute([$nama, $user_id]);
+        $stmtUser = $pdo->prepare("UPDATE users SET nama = ?, no_wa = ? WHERE id = ?");
+        $stmtUser->execute([$nama, $no_wa, $user_id]);
 
         // 2. Cek apakah baris profil untuk user ini sudah ada di tabel spesifik
         $stmtCek = $pdo->prepare("SELECT foto_profil FROM {$tabelProfil} WHERE user_id = ?");
@@ -78,12 +79,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             //JIKA DATA SUDAH ADA LAKUKAN UPDATE
             if ($isDosen) {
             // UPDATE DOSEN
-            $stmtUpdate = $pdo->prepare("UPDATE profil_dosen SET nip = ?, jurusan = ?, bidang_kepakaran = ?, pengalaman = ?, foto_profil = ?, is_complete = true WHERE user_id = ?");            
+            $stmtUpdate = $pdo->prepare("UPDATE profil_dosen SET nip = ?, jurusan = ?, bidang_kepakaran = ?, pengalaman = ?, foto_profil = ?, is_complete = true WHERE user_id = ?");
             $stmtUpdate->execute([$identitas, $jurusan, $skill_keahlian, $tentang_saya, $foto_profil, $user_id]);
         } else {
             // UPDATE MAHASISWA
             $stmtUpdate = $pdo->prepare("UPDATE profil_mahasiswa SET nim = ?, jurusan = ?, prodi = ?, skill = ?, portofolio = ?, tentang_saya = ?, foto_profil = ?, is_complete = true WHERE user_id = ?");
-            $stmtUpdate->execute([$identitas, $jurusan, $prodi, $skill_keahlian, $portofolio, $tentang_saya, $foto_profil, $user_id]);        }
+            $stmtUpdate->execute([$identitas, $jurusan, $prodi, $skill_keahlian, $portofolio, $tentang_saya, $foto_profil, $user_id]);
+        }
     } else {
         // JIKA DATA BELUM ADA LAKUKAN INSERT
         if ($isDosen) {

@@ -43,7 +43,8 @@ $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
     </div>
 </div>
 <div class="form-tim-wrapper">
-    <form action="proses-buat-tim.php" method="POST" enctype="multipart/form-data" class="tim-form">
+    <form action="proses-tim.php" method="POST" enctype="multipart/form-data" class="tim-form">
+        <input type="hidden" name="aksi" value="buat">
         <div class="tim-header-img">
             <label for="tim-img-upload" class="img-upload-label">
                 <input type="file" id="tim-img-upload" name="tim-img" accept="image/*" style="display: none;">
@@ -55,8 +56,6 @@ $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
         </div>
 
         <div class="tim-container">
-            <!-- form buat tim -->
-
             <!-- hidden input path gambarr -->
             <input type="hidden" id="tim-img-path" name="tim-img-path" value="">
 

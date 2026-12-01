@@ -39,7 +39,8 @@ require_once '../includes/flash.php';
 </div>
 
 <div class="form-tim-wrapper">
-    <form action="proses-edit-tim.php" method="POST" enctype="multipart/form-data" class="tim-form">
+    <form action="proses-tim.php" method="POST" enctype="multipart/form-data" class="tim-form">
+        <input type="hidden" name="aksi" value="edit">
         <input type="hidden" name="id" value="<?= (int) $tim['id'] ?>">
 
         <div class="tim-header-img">

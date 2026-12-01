@@ -24,7 +24,7 @@ try {
     $stmtProfil->execute([$user_id]);
     $profil = $stmtProfil->fetch(PDO::FETCH_ASSOC) ?: [];
 
-    //DEBUG: Cek isi data di sini
+    // DEBUG: Cek isi data di sini
     // echo "<pre>";
     // print_r($profil);
     // echo "</pre>";
@@ -111,7 +111,7 @@ try {
         <div class="about-section">
             <h3 class="about-title"><?= $isDosen ? 'Pengalaman' : 'Tentang Saya'; ?></h3>
             <p class="about-text">
-<?= htmlspecialchars($isDosen ? ($profil['pengalaman'] ?? 'Pengalaman belum diisi') : ($profil['tentang_saya'] ?? 'Informasi tentang saya belum diisi')); ?>            </p>
+            <?= htmlspecialchars($isDosen ? ($profil['pengalaman'] ?? 'Pengalaman belum diisi') : ($profil['tentang_saya'] ?? 'Informasi tentang saya belum diisi')); ?>            </p>
         </div>
 
     </div>

@@ -95,7 +95,7 @@ try {
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody style="font-size: 12px; font-weight: 500; color: #1f2937;">
                     <?php if (empty($info_lomba)): ?>
                         <?php if ($error_message !== ''): ?>
                             <p class="error-message"><?= htmlspecialchars($error_message) ?></p>

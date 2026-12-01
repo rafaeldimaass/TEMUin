@@ -30,6 +30,8 @@ if ($timData) {
   $stmtPelamar->execute([$timData['id']]);
   $pelamar_list = $stmtPelamar->fetchAll(PDO::FETCH_ASSOC);
 }
+
+$isClosed = ($timData && strtolower((string) $timData['status_tim']) === 'closed');
 ?>
 <link rel="stylesheet" href="../assets/css/pages/tim.css">
 <link rel="stylesheet" href="../assets/css/components.css">
@@ -46,7 +48,7 @@ if ($timData) {
 
 <?php if (!$timData): ?>
   <div class="team-header-card" style="text-align:center; margin-top: 100px;margin-bottom: 110px;">
-    <h2>Kamu belum membuat tim lomba apapun.</h2>
+    <h3>Kamu belum membuat tim lomba apapun.</h3>
     <a href="buat-tim.php" class="btn btn-navy" style="margin-top:15px;">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
       Buat Tim Sekarang</a>
@@ -69,8 +71,15 @@ if ($timData) {
     </div>
 
     <div class="action-group">
-      <button href="proses-tutup-tim.php?id=<?= $timData['id'] ?>" class="btn-close-vacancy" onclick="return confirm('Tutup lowongan?')">Tutup Lowongan</button>
-      <a href="edit-tim.php?id=<?= $timData['id'] ?>" class="btn btn-ghost">Edit Info Tim</a>
+<form action="proses-tim.php" method="POST" style="display:inline;"
+                  onsubmit="return confirm('<?= $isClosed ? 'Buka kembali lowongan tim ini?' : 'Yakin ingin menutup lowongan tim ini?' ?>');">
+                <input type="hidden" name="aksi" value="<?= $isClosed ? 'buka' : 'tutup' ?>">
+                <input type="hidden" name="id" value="<?= (int) $timData['id'] ?>">
+                <button type="submit" class="btn-close-vacancy">
+                    <?= $isClosed ? 'Buka Lowongan' : 'Tutup Lowongan' ?>
+                </button>
+            </form>      
+            <a href="edit-tim.php?id=<?= $timData['id'] ?>" class="btn btn-ghost">Edit Info Tim</a>
     </div>
   </div>
 

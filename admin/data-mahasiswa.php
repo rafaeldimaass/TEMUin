@@ -103,16 +103,16 @@ try {
                         <th>Nama Mahasiswa</th>
                         <th>NIM</th>
                         <th>Jurusan</th>
-                        <th>Program Studi</th>
+                        <!-- <th>Program Studi</th> -->
                         <th>Portofolio</th>
                         <th>No WhatsApp</th>
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody style="font-size: 12px; font-weight: 500; color: #1f2937;">
                     <?php if (empty($list_mahasiswa)): ?>
                         <tr>
-                            <td colspan="8" class="text-center" style="padding: 20px;">Belum ada data mahasiswa yang tersedia.</td>
+                            <td colspan="7" class="text-center" style="padding: 10px;">Belum ada data mahasiswa yang tersedia.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($list_mahasiswa as $data_mahasiswa): ?>
@@ -132,7 +132,7 @@ try {
                                 <td>
                                     <span><?= htmlspecialchars($data_mahasiswa['jurusan']) ?></span>
                                 </td>
-                                <td><?= htmlspecialchars($data_mahasiswa['prodi']) ?></td>
+                                <!-- <td><?= htmlspecialchars($data_mahasiswa['prodi']) ?></td> -->
                                 <td>
                                     <?php if (!empty($data_mahasiswa['portofolio'])): ?>
                                         <a href="<?= htmlspecialchars($data_mahasiswa['portofolio']) ?>" target="_blank" style="color: #253C6D; text-decoration: underline;">Link Portofolio</a>

@@ -173,8 +173,9 @@
 }
 
 .login-card p {
-    color: #ffffff;
+    color: var(--orange);
     font-size: 15px;
+    font-weight: bold;
     margin-bottom: 8px;
 }
 
@@ -190,7 +191,7 @@
 }
 
 .forgot-password a {
-    color: #b0c4de;
+    color: #fcfcfc;
     font-size: 12px;
     text-decoration: none;
 }
@@ -232,6 +233,16 @@
     position: relative;
     display: flex;
     align-items: center;
+}
+
+.input-group{
+    margin-bottom: 0.2rem;
+}
+
+.input-group label{
+    color: var(--yellow);
+    font-size: 15px;
+    font-weight: bold;
 }
 
 
@@ -291,6 +302,16 @@
     color: var(--yellow); 
 }
 
+.alert-error {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #f87171;
+    box-sizing: border-box;
+}
 
 
 @media (max-width: 900px) {

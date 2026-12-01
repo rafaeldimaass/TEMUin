@@ -44,7 +44,7 @@ try {
         <form action="../profile/proses-tambah-profile.php" method="POST" enctype="multipart/form-data">
             <div class="profile-avatar-wrapper">
                 <?php if (!empty($profil['foto_profil']) && file_exists("../assets/uploads/profile/" . $profil['foto_profil'])): ?>
-                    <img src="../assets/uploads/profile/<?= htmlspecialchars($profil['foto_profil']) ?>" alt="Foto Profil" class="profile-avatar">
+                    <img src="../assets/uploads/profile/<?= htmlspecialchars($profil['foto_profil']) ?>" alt="Foto Profil" class="profile-avatar" id="previewAvatar">
                 <?php else: ?>
                     <div class="profile-avatar-default" id="defaultAvatarContainer">
                         <span id="avatarInitial"><?= strtoupper(substr($namaMahasiswa, 0, 1)) ?></span>
@@ -113,6 +113,13 @@ try {
         </div>
          <?php endif; ?>
 
+         <div class="info-box">
+            <div class="info-content">
+                <span class="info-label">No. WhatsApp</span>
+                <input type="text" class="form-control" id="no_wa" name="no_wa" value="<?= htmlspecialchars($profil['no_wa'] ?? ''); ?>" required>
+            </div>
+        </div>
+
         <div class="about-section">
             <h3 class="about-title"><?= $isDosen ? 'Pengalaman' : 'Tentang Saya'; ?></h3>
             <p class="about-text">
@@ -126,6 +133,33 @@ try {
         </div>
     </div>
     </form>
+    <div class="foto-modal" id="fotoModal">
+    <div class="foto-modal-box">
+
+        <div id="stepPilih">
+            <h3>Ubah Foto Profil</h3>
+            <button type="button" class="btn btn-ghost" id="pilihGaleri">
+                <i class="bi bi-image"></i> Pilih dari perangkat
+            </button>
+            <button type="button" class="btn btn-navy" id="pilihKamera">
+                <i class="bi bi-camera"></i> Gunakan kamera
+            </button>
+            <button type="button" class="btn btn-ghost" id="tutupModal">Batal</button>
+        </div>
+
+        <div id="stepKamera" hidden>
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <canvas id="cameraCanvas" hidden></canvas>
+            <div class="foto-modal-aksi">
+                <button type="button" class="btn btn-ghost" id="kembaliPilih">Kembali</button>
+                <button type="button" class="btn btn-orange" id="jepret">
+                    <i class="bi bi-camera-fill"></i> Ambil Foto
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
 
     <script src="../assets/js/edit-profile.js"></script>
     <?php include '../includes/footer.php'; ?>
