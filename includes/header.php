@@ -4,7 +4,6 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/koneksi.php';
-var_dump($_SESSION);
 $sudahLogin = isset($_SESSION['user_id']);
 
 $current_url = $_SERVER['REQUEST_URI'];

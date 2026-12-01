@@ -72,8 +72,7 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
 <section class="admin-analytics">
   <div class="section-header">
     <h2>Overview Sistem</h2>
-    <div class="admin-actions">
-      <!-- Tombol untuk menuju menu laporan[cite: 4] -->
+    <!-- <div class="admin-actions">
       <a href="cetak-rekap.php?jenis=tim" class="btn btn-navy" onclick="downloadRekap(this.href); return false;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
           <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2"></path>
@@ -82,7 +81,7 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
         </svg>
         Cetak Rekapitulasi Tim
       </a>
-    </div>
+    </div> -->
   </div>
 
   <div class="analytics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
