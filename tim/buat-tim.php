@@ -11,6 +11,19 @@ $page_title = "Buat Tim | TEMUIN";
 require_once '../includes/header.php';
 
 $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
+$lomba_id = (int) ($_GET['lomba_id'] ?? 0);
+$lombaDipilih = null;
+
+if ($lomba_id > 0) {
+    $stmtLomba = $pdo->prepare(
+        'SELECT id, judul, kategori, tanggal_penutupan
+         FROM info_lomba
+         WHERE id = ?
+         LIMIT 1'
+    );
+    $stmtLomba->execute([$lomba_id]);
+    $lombaDipilih = $stmtLomba->fetch(PDO::FETCH_ASSOC);
+}
 ?>
 
 <link rel="stylesheet" href="../assets/css/pages/tim.css">
@@ -45,6 +58,7 @@ $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
 <div class="form-tim-wrapper">
     <form action="proses-tim.php" method="POST" enctype="multipart/form-data" class="tim-form">
         <input type="hidden" name="aksi" value="buat">
+        <input type="hidden" name="lomba_id" value="<?= $lombaDipilih ? (int) $lombaDipilih['id'] : 0 ?>">
         <div class="tim-header-img">
             <label for="tim-img-upload" class="img-upload-label">
                 <input type="file" id="tim-img-upload" name="tim-img" accept="image/*" style="display: none;">
@@ -63,7 +77,9 @@ $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
                 <div class="tim-form-column">
                     <div class="tim-input-group">
                         <label for="nama-lomba">Masukkan Nama Lomba</label>
-                        <input type="text" id="nama-lomba" name="nama-lomba" placeholder="JTI FEST - UI/UX DESIGN">
+                        <input type="text" id="nama-lomba" name="nama-lomba"
+                            value="<?= htmlspecialchars($lombaDipilih['judul'] ?? '') ?>"
+                            placeholder="JTI FEST - UI/UX DESIGN">
                         <small class="tim-hint">Masukkan nama lomba dan nama pilihan lomba yang akan diikuti. Contoh: JTI FEST - UI/UX DESIGN</small>
                     </div>
 
@@ -115,7 +131,7 @@ $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
                 </div>
             </div>
             <div class="tim-form-actions">
-                <a href="../tim/buat-tim.php" class="tim-btn tim-btn-cancel">Batal</a>
+                <a href="../dashboard.php" class="tim-btn tim-btn-cancel">Batal</a>
                 <button type="submit" class="tim-btn tim-btn-submit">Buat Tim</button>
             </div>
         </div>

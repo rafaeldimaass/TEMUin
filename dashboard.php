@@ -163,7 +163,7 @@ try {
               <?php endforeach; ?>
             </div>
             <div class="card-actions">
-              <a class="btn btn-ghost" href="../tim/apply-tim.php?id=<?= $team['id'] ?>" style="width: 100%;">Detail</a>
+              <a class="btn btn-ghost" href="../tim/apply-tim.php?id=<?= $team['id'] ?>" style="width: 100%;">Lihat</a>
               <!-- <?php if ($role === 'mahasiswa'): ?>
                 <a class="btn btn-orange" href="../tim/apply-tim.php?id=<?= $team['id'] ?>" style="width: 100%;">Gabung</a>
               <?php endif; ?> -->

@@ -19,6 +19,23 @@
 .btn-danger { background: #ef4444; color: #fff; }
 .btn-danger:hover { background: #dc2626; }
 
+/* --- STYLE BUTTON YANG DIGUNAKAN DI KOLOM TABEL--- */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+.btn-action {
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 /* --- CARDS & POSTER --- */
 .card {
   display: flex; flex-direction: column; overflow: hidden;
@@ -227,11 +244,6 @@
   border-radius: 50%;
 }
 
-/*
- * DUPLIKAT: .card, .poster, .poster img, .status, dan .status.warn sudah
- * didefinisikan di bagian atas. Aturan berikutnya menimpa atau melengkapi
- * sebagian properti; nilai deklarasi terakhir yang berlaku.
- */
 /* ======================= CARDS & POSTER ======================= */
 /* .card {
   display: flex; flex-direction: column; overflow: hidden;
@@ -256,12 +268,6 @@
 .status.warn { background: var(--yellow-soft); color: var(--orange-ink); }
 .status.warn::before { background: var(--orange); } */
 
-/* DUPLIKAT: .tags, .tag, dan .tag.cat sudah didefinisikan pada bagian TAGS & CHIPS.
-.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.tags .lbl { margin-right: 2px; font-size: 13px; font-weight: 500; color: var(--muted); }
-.tag { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; }
-.tag.cat  { background: var(--yellow-soft); color: var(--navy-900); }
-.tag-role { background: #fff; color: var(--navy-900); border: 1.5px solid #cfd8ea; } */
 
 .members { display: flex; align-items: center; gap: 10px; }
 .stack { display: flex; }

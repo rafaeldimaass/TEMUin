@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ketua_id = $_SESSION['user_id'];
 
     // Ambil dan sanitasi input dari form
+    $lomba_id          = (int) ($_POST['lomba_id'] ?? 0);
     $nama_lomba        = trim($_POST['nama-lomba'] ?? '');
     $kategori          = trim($_POST['kategori'] ?? '');
     $deskripsi         = trim($_POST['deskripsi-tim'] ?? '');
@@ -25,6 +26,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['error'] = "Semua field yang wajib harus diisi!";
         header('Location: buat-tim.php');
         exit;
+    }
+
+    if ($lomba_id > 0) {
+        $stmtLomba = $pdo->prepare(
+            'SELECT id, judul FROM info_lomba WHERE id = ? LIMIT 1'
+        );
+        $stmtLomba->execute([$lomba_id]);
+        $lombaDipilih = $stmtLomba->fetch(PDO::FETCH_ASSOC);
+
+        if (!$lombaDipilih) {
+            $_SESSION['error'] = 'Lomba yang dipilih tidak ditemukan.';
+            header('Location: buat-tim.php');
+            exit;
+        }
+
+        $nama_lomba = $lombaDipilih['judul'];
     }
 
     $gambar = null;
@@ -56,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $sql = "INSERT INTO tim_lomba (
                     ketua_id, 
+                    lomba_id,
                     nama_lomba, 
                     nama_tim,
                     kategori,
@@ -68,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     created_at
                 ) VALUES (
                     :ketua_id, 
+                    :lomba_id,
                     :nama_lomba,
                     :nama_tim,
                     :kategori,
@@ -83,6 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare($sql);
         $stmt->execute([
             ':ketua_id'          => $ketua_id,
+            ':lomba_id'          => $lomba_id > 0 ? $lomba_id : null,
             ':nama_lomba'        => $nama_lomba,
             ':nama_tim'          => $nama_tim,
             ':kategori'          => $kategori, 

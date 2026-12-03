@@ -76,6 +76,7 @@ try {
             }
 
             $nama_lomba        = trim($_POST['nama-lomba'] ?? '');
+            $lomba_id          = (int) ($_POST['lomba_id'] ?? 0);
             $kategori          = trim($_POST['kategori'] ?? '');
             $deskripsi         = trim($_POST['deskripsi-tim'] ?? '');
             $skills_dibutuhkan = trim($_POST['skills_dibutuhkan'] ?? '');
@@ -90,10 +91,33 @@ try {
                 exit;
             }
 
+            if ($lomba_id > 0) {
+                $stmtLomba = $pdo->prepare(
+                    'SELECT id, judul, kategori, tanggal_penutupan
+                     FROM info_lomba
+                     WHERE id = ?
+                     LIMIT 1'
+                );
+                $stmtLomba->execute([$lomba_id]);
+                $lombaDipilih = $stmtLomba->fetch(PDO::FETCH_ASSOC);
+
+                if (!$lombaDipilih) {
+                    $_SESSION['error'] = 'Lomba yang dipilih tidak ditemukan.';
+                    header('Location: buat-tim.php');
+                    exit;
+                }
+
+                $nama_lomba = $lombaDipilih['judul'];
+                if (empty($kategori)) {
+                    $kategori = $lombaDipilih['kategori'];
+                }
+            }
+
             $gambar = isset($_FILES['tim-img']) ? uploadGambarTim($_FILES['tim-img']) : null;
 
             $sql = "INSERT INTO tim_lomba (
                         ketua_id,
+                        lomba_id,
                         nama_lomba,
                         nama_tim,
                         kategori,
@@ -106,6 +130,7 @@ try {
                         created_at
                     ) VALUES (
                         :ketua_id,
+                        :lomba_id,
                         :nama_lomba,
                         :nama_tim,
                         :kategori,
@@ -121,6 +146,7 @@ try {
             $stmt = $pdo->prepare($sql);
             $stmt->execute([
                 ':ketua_id'          => $userId,
+                ':lomba_id'          => $lomba_id > 0 ? $lomba_id : null,
                 ':nama_lomba'        => $nama_lomba,
                 ':nama_tim'          => $nama_tim,
                 ':kategori'          => $kategori,
@@ -141,6 +167,7 @@ try {
         // ============================================================
         case 'edit':
             $id          = (int) ($_POST['id'] ?? 0);
+            $lomba_id    = (int) ($_POST['lomba_id'] ?? 0);
             $halamanEdit = "edit-tim.php?id=$id";
 
             $stmt = $pdo->prepare('SELECT id, ketua_id, gambar FROM tim_lomba WHERE id = ?');
@@ -183,11 +210,12 @@ try {
 
             $stmt = $pdo->prepare(
                 'UPDATE tim_lomba
-                 SET nama_lomba = ?, nama_tim = ?, kategori = ?, deskripsi = ?, skills_dibutuhkan = ?,
+                 SET lomba_id = ?, nama_lomba = ?, nama_tim = ?, kategori = ?, deskripsi = ?, skills_dibutuhkan = ?,
                      jumlah_anggota = ?, tanggal_penutupan = ?, status_tim = ?, gambar = ?
                  WHERE id = ?'
             );
             $stmt->execute([
+                $lomba_id > 0 ? $lomba_id : null,
                 $nama_lomba,
                 $nama_tim,
                 $kategori,

@@ -35,7 +35,7 @@ try {
         $stmt->execute([$user_id]);
         $riwayat_tim = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } else {
-        // Logika awal: Ambil daftar riwayat lamaran beserta data tim dan nomor WhatsApp ketua
+        //  Ambil daftar riwayat lamaran beserta data tim dan nomor WhatsApp ketua
         $stmt = $pdo->prepare("
             SELECT l.*, t.kategori, t.nama_lomba, t.nama_tim, t.status_tim, u.nama AS nama_ketua, u.no_wa AS whatsapp_ketua 
             FROM lamaran_anggota l
@@ -63,7 +63,8 @@ try {
             pb.created_at,
             tl.nama_tim,
             tl.nama_lomba,
-            ud.nama AS nama_dosen
+            ud.nama AS nama_dosen,
+            ud.no_wa AS whatsapp_dosen
         FROM pengajuan_bimbingan pb
         JOIN tim_lomba tl ON pb.tim_id = tl.id
         LEFT JOIN users ud ON pb.dosen_id = ud.id
@@ -135,14 +136,14 @@ try {
                                 </td>
                                 <td><span class="badge badge-blue"><?= htmlspecialchars($tim['kategori']) ?></span></td>
                                 <td>
-                                    <span class="badge-status <?= $tim['status_tim'] == 'Open' ? 'status-diterima' : 'status-ditolak' ?>">
+                                    <span class="badge-status <?= strtolower(trim($tim['status_tim'])) === 'open' ? 'status-diterima' : 'status-ditolak' ?>">
                                         <?= htmlspecialchars($tim['status_tim']) ?>
                                     </span>
                                 </td>
                                 <td><?= $tim['total_pelamar'] ?> Pelamar (<?= $tim['total_diterima'] ?> Diterima)</td>
                                 <td><?= date('d M Y', strtotime($tim['created_at'])) ?></td>
                                 <td>
-                                    <a href="../tim/kelola-tim.php?= $tim['id'] ?>" class="btn-action btn-navy">Kelola Tim</a>
+                                    <a href="../tim/kelola-tim.php?id=<?= $tim['id'] ?>" class="btn-action btn-navy">Kelola Tim</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -163,13 +164,32 @@ try {
                     <th>Dosen Pembimbing</th>
                     <th>Proposal</th>
                     <th>Status</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (count($riwayatPengajuan) > 0): ?>
+
                     <?php foreach ($riwayatPengajuan as $row):
                         $st = strtolower(trim((string) ($row['status'] ?? 'menunggu')));
                         $prop = trim((string) ($row['proposal'] ?? ''));
+                        $wa_dosen = trim((string) ($row['whatsapp_dosen'] ?? ''));
+
+                        // Format nomor WhatsApp Dosen
+                        $wa_raw = preg_replace('/[^0-9]/', '', $wa_dosen);
+                        if (substr($wa_raw, 0, 1) === '0') {
+                            $wa_dosen = '62' . substr($wa_raw, 1);
+                        } else {
+                            $wa_dosen = $wa_raw;
+                        }
+
+                        $pesan = "Halo Pak/Bu " . ($row['nama_dosen'] ?? '') . ",\n"
+                            . " saya melihat pengajuan bimbingan saya diterima, saya mengucapkan Terima kasih" . "\n"
+                            . " Izin melanjutkan diskusi teknisnya ya Pak/Bu.";
+
+                        $link_wa = !empty($wa_dosen) 
+                        ? "https://wa.me/{$wa_dosen}?text=" . urldecode($pesan) : '#';
+                        
                     ?>
                         <tr>
                             <td>
@@ -195,11 +215,20 @@ try {
                                     <span class="badge badge-blue">Menunggu</span>
                                 <?php endif; ?>
                             </td>
+                            <td>
+                                    <?php if ($st === 'diterima' && !empty($wa_dosen)): ?>
+                                        <a href="<?= htmlspecialchars($link_wa, ENT_QUOTES, 'UTF-8') ?>" 
+                                        target="_blank" rel="noopener noreferrer" 
+                                        class="bgn-action btn-wa" 
+                                        style="padding: 6px 12px; border-radius: 6px; font-size: 12px; text-decoration: none; font-weight: 500; display: inline-block; background: #25d366; color: #fff;">
+                                        Chat WhatsApp</a>
+                                    <?php endif; ?>                            
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="4" style="text-align: center; padding: 20px; color: #666;">
+                        <td colspan="5" style="text-align: center; padding: 20px; color: #666;">
                             Belum ada pengajuan bimbingan yang dikirim.
                         </td>
                     </tr>

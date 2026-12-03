@@ -42,6 +42,7 @@ require_once '../includes/flash.php';
     <form action="proses-tim.php" method="POST" enctype="multipart/form-data" class="tim-form">
         <input type="hidden" name="aksi" value="edit">
         <input type="hidden" name="id" value="<?= (int) $tim['id'] ?>">
+        <input type="hidden" name="lomba_id" value="<?= (int) ($tim['lomba_id'] ?? 0) ?>">
 
         <div class="tim-header-img">
             <label for="tim-img-upload" class="img-upload-label">
