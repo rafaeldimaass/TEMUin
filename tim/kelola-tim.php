@@ -111,7 +111,7 @@ $isClosed = ($timData && strtolower((string) $timData['status_tim']) === 'closed
                     <span class="applicant-name"><?= htmlspecialchars($pelamar['nama']) ?></span>
                   </div>
                 </td>
-                <td class="role-cell"><?= htmlspecialchars($pelamar['posisi_dilamar']) ?>?></td>
+                <td class="role-cell"><?= htmlspecialchars($pelamar['posisi_dilamar']) ?></td>
                 <td>
                   <a href="<?= htmlspecialchars($pelamar['portofolio']) ?>" target="_blank" class="btn-link">
                     <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

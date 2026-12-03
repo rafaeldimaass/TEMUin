@@ -21,6 +21,9 @@ try {
 }
 ?>
 
+<link rel="stylesheet" href="../assets/css/components.css">
+
+
 <!-- ======================= INFO LOMBA ======================= -->
     <section class="block" aria-labelledby="judul-lomba">
       <div class="sec-head">
@@ -53,7 +56,21 @@ try {
                 <?php endforeach; ?>
             </div>
             <h3><?= htmlspecialchars($lomba['judul']) ?></h3>
-            <p class="desc"><?= htmlspecialchars($lomba['deskripsi']) ?></p>
+            <?php
+              $deskripsi = (string) $lomba['deskripsi'];
+              $panjang_deskripsi = function_exists('mb_strlen') ? mb_strlen($deskripsi) : strlen($deskripsi);
+            ?>
+            <?php if ($panjang_deskripsi > 10): ?>
+              <p class="desc">
+                <span class="desc-ringkas"><?= htmlspecialchars(function_exists('mb_substr') ? mb_substr($deskripsi, 0, 50) : substr($deskripsi, 0, 50)) ?>...</span>
+                <span class="desc-lengkap" hidden><?= htmlspecialchars($deskripsi) ?></span>
+                <a href="detail-info-lomba.php?id=<?= urlencode((string) $lomba['id']) ?>" class="baca-selengkapnya" style="display: block; margin-top: 6px;">
+                  Baca selengkapnya
+                </a>
+              </p>
+            <?php else: ?>
+              <p class="desc"><?= htmlspecialchars($deskripsi) ?></p>
+            <?php endif; ?>
             <div class="meta">
               <div>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -63,6 +80,7 @@ try {
             </div>
             <div class="card-actions">
               <a class="btn btn-ghost btn-block" href="<?= !empty($lomba['link_detail']) ? htmlspecialchars($lomba['link_detail']) : '#' ?>">Detail Lomba</a>
+              <a class="btn btn-navy" href="../tim/buat-tim.php?lomba_id=<?= urlencode((string) $lomba['id']) ?>">Buat Tim</a>
             </div>
           </div>
         </article>

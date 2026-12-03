@@ -9,3 +9,6 @@ CREATE TABLE info_lomba (
     link_detail TEXT, -- Link eksternal pendaftaran lomba aslinya
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE tim_lomba
+ADD COLUMN IF NOT EXISTS lomba_id INT REFERENCES info_lomba(id) ON DELETE SET NULL;

@@ -31,6 +31,7 @@ if (!$timLama || (!$isAdmin && (int) $timLama['ketua_id'] !== (int) $_SESSION['u
 }
 
 // 2. Ambil & validasi input
+$lomba_id          = (int) ($_POST['lomba_id'] ?? 0);
 $nama_lomba        = trim($_POST['nama-lomba'] ?? '');
 $nama_tim          = trim($_POST['nama-tim'] ?? '');
 $kategori          = trim($_POST['kategori'] ?? '');
@@ -82,11 +83,11 @@ if (isset($_FILES['tim-img']) && $_FILES['tim-img']['error'] === UPLOAD_ERR_OK) 
 try {
     $stmt = $pdo->prepare(
         'UPDATE tim_lomba
-         SET nama_lomba = ?, nama_tim = ?, kategori = ?, deskripsi = ?, skills_dibutuhkan = ?,
+         SET lomba_id = ?, nama_lomba = ?, nama_tim = ?, kategori = ?, deskripsi = ?, skills_dibutuhkan = ?,
              jumlah_anggota = ?, tanggal_penutupan = ?, status_tim = ?, gambar = ?
          WHERE id = ?'
     );
-    $stmt->execute([$nama_lomba, $nama_tim, $kategori, $deskripsi, $skills_dibutuhkan,
+    $stmt->execute([$lomba_id > 0 ? $lomba_id : null, $nama_lomba, $nama_tim, $kategori, $deskripsi, $skills_dibutuhkan,
                     $jumlah_anggota, $tanggal_penutupan, $status_tim, $gambar, $id]);
 
     // Hapus gambar lama hanya kalau ada gambar baru & update berhasil
