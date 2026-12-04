@@ -95,12 +95,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				}
 
 				if ($lama['profil_id']) {
-					$stmt = $pdo->prepare('UPDATE profil_dosen SET nip = ?, no_wa = ?, prodi = ?, jurusan = ?, bidang_kepakaran = ?, pengalaman = ?, foto_profil = ? WHERE user_id = ?');
-					$stmt->execute([$nip, $no_wa, $prodi, $prodi, $bidang_kepakaran, $pengalaman, $foto_profil, $id]);
+					$stmt = $pdo->prepare('UPDATE profil_dosen SET nip = ?, prodi = ?, bidang_kepakaran = ?, pengalaman = ?, foto_profil = ? WHERE user_id = ?');
+					$stmt->execute([$nip, $prodi, $bidang_kepakaran, $pengalaman, $foto_profil, $id]);
 				} else {
 					// Dosen yang belum punya baris profil -> buatkan
-					$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, no_wa, prodi, jurusan, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-					$stmt->execute([$id, $nip, $no_wa, $prodi, $prodi, $bidang_kepakaran, $pengalaman, $foto_profil]);
+					$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, prodi, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?, ?)');
+					$stmt->execute([$id, $nip, $prodi, $bidang_kepakaran, $pengalaman, $foto_profil]);
 				}
 
 				$pdo->commit();
