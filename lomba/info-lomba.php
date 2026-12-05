@@ -64,7 +64,7 @@ try {
               <p class="desc">
                 <span class="desc-ringkas"><?= htmlspecialchars(function_exists('mb_substr') ? mb_substr($deskripsi, 0, 50) : substr($deskripsi, 0, 50)) ?>...</span>
                 <span class="desc-lengkap" hidden><?= htmlspecialchars($deskripsi) ?></span>
-                <a href="detail-info-lomba.php?id=<?= urlencode((string) $lomba['id']) ?>" class="baca-selengkapnya" style="display: block; margin-top: 6px;">
+                <a href="detail-info-lomba.php?id=<?= urlencode((string) $lomba['id']) ?>" class="baca-selengkapnya" style="display: block; margin-top: 6px; color: var(--navy-900); font-weight: 500; text-decoration: underline;">
                   Baca selengkapnya
                 </a>
               </p>

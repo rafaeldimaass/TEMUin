@@ -2,18 +2,21 @@
 session_start();
 
 if (!isset($_SESSION['user_id']) || !in_array($_SESSION['role'], ['mahasiswa', 'dosen'])) {
-    header('Location: ./auth/login.php');
-    exit;
+  header('Location: ./auth/login.php');
+  exit;
 }
+$role = $_SESSION['role'];
+$namaUser = $_SESSION['nama'] ?? ucfirst($role);
+$user_id = $_SESSION['user_id'];
+$page_title = ($role === 'dosen') ? "Dashboard Dosen Pembimbing" : "Dashboard Mahasiswa";
+
+// Ambil kata kunci pencarian
+$q = trim($_GET['q'] ?? '');
+$hasSearch = ($q !== '');
 
 // 2. Panggil koneksi database & header
 require_once './includes/koneksi.php';
 require_once './includes/header.php';
-$page_title = ($role === 'dosen') ? "Dashboard Dosen Pembimbing" : "Dashboard Mahasiswa";
-
-$role = $_SESSION['role'];
-$namaUser = $_SESSION['nama'] ?? ucfirst($role);
-$user_id = $_SESSION['user_id'];
 
 // 3. Ambil data profil khusus jika yang login adalah mahasiswa
 $user_skills = '';
@@ -30,15 +33,35 @@ if ($role === 'mahasiswa') {
   }
 }
 
-// 4. Ambil Data Tim yang Buka (Status 'open') beserta Nama Ketua dan Foto Profil Ketua
+// 4. Ambil Data Tim yang Buka (Status 'open') dan pencarian tsvctor jika ada $q
 try {
-  $stmtTim = $pdo->query("SELECT t.*, u.nama AS nama_ketua, pm.foto_profil AS foto_profil
-    FROM tim_lomba t
-    LEFT JOIN users u ON t.ketua_id = u.id
-    LEFT JOIN profil_mahasiswa pm ON pm.user_id = u.id
-    WHERE t.status_tim = 'open'
-    ORDER BY t.tanggal_penutupan ASC
-    LIMIT 4");
+  $sqlTim = "SELECT t.*, u.nama AS nama_ketua, pm.foto_profil AS foto_profil";
+  $paramsTim = [];
+
+  if ($hasSearch) {
+    $tsvTim = "to_tsvector('simple', coalesce(t.nama_lomba, '') || ' ' || coalesce(t.nama_tim, '') || ' ' || coalesce(t.skills_dibutuhkan, '') || ' ' || coalesce(t.kategori, ''))";
+    // Gunakan placeholder berbeda karena :q dipakai lebih dari sekali pada prepared statement.
+    $sqlTim .= ", ts_rank($tsvTim, websearch_to_tsquery('simple', :q_rank)) AS rank
+                 FROM tim_lomba t
+                 LEFT JOIN users u ON t.ketua_id = u.id
+                 LEFT JOIN profil_mahasiswa pm ON pm.user_id = u.id
+                 WHERE t.status_tim = 'open'
+                   AND $tsvTim @@ websearch_to_tsquery('simple', :q_match)
+                 ORDER BY rank DESC, t.tanggal_penutupan ASC
+                 LIMIT 12";
+    $paramsTim[':q_rank'] = $q;
+    $paramsTim[':q_match'] = $q;
+  } else {
+    $sqlTim .= " FROM tim_lomba t
+                 LEFT JOIN users u ON t.ketua_id = u.id
+                 LEFT JOIN profil_mahasiswa pm ON pm.user_id = u.id
+                 WHERE t.status_tim = 'open'
+                 ORDER BY t.tanggal_penutupan ASC
+                 LIMIT 4";
+  }
+
+  $stmtTim = $pdo->prepare($sqlTim);
+  $stmtTim->execute($paramsTim);
   $listTeams = $stmtTim->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
   $listTeams = [];
@@ -46,7 +69,24 @@ try {
 
 // 5. Ambil Data Info Lomba dari Database
 try {
-  $stmtLomba = $pdo->query("SELECT * FROM info_lomba ORDER BY tanggal_penutupan ASC LIMIT 3");
+  $paramsLomba = [];
+
+  if ($hasSearch) {
+    $tsvLomba = "to_tsvector('simple', coalesce(judul, '') || ' ' || coalesce(deskripsi, '') || ' ' || coalesce(kategori, ''))";
+    // Placeholder rank dan pencocokan dibuat berbeda agar kompatibel dengan PDO PostgreSQL.
+    $sqlLomba = "SELECT *, ts_rank($tsvLomba, websearch_to_tsquery('simple', :q_rank)) AS rank
+                   FROM info_lomba
+                   WHERE $tsvLomba @@ websearch_to_tsquery('simple', :q_match)
+                   ORDER BY rank DESC, tanggal_penutupan ASC
+                   LIMIT 12";
+    $paramsLomba[':q_rank'] = $q;
+    $paramsLomba[':q_match'] = $q;
+  } else {
+    $sqlLomba = "SELECT * FROM info_lomba ORDER BY tanggal_penutupan ASC LIMIT 3";
+  }
+
+  $stmtLomba = $pdo->prepare($sqlLomba);
+  $stmtLomba->execute($paramsLomba);
   $listLomba = $stmtLomba->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
   $listLomba = [];
@@ -68,17 +108,27 @@ try {
       <p class="lead">Gabung ke tim yang sedang mencari anggota, atau buat timmu sendiri dan ajak dosen pembimbing.</p>
     <?php endif; ?>
 
-    <form class="search-form" role="search" id="searchForm">
+    <form class="search-form" role="search" id="searchForm" method="get" action="">
       <label class="field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </svg>
-        <input id="q" type="search" placeholder="Cari lomba, tim, atau peran (mis. UI/UX)">
+        <!-- name="q" diperlukan agar kata kunci dikirim melalui GET ke query tsvector. -->
+        <input id="q" name="q" type="search" value="<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?>" placeholder="Cari lomba, tim, atau peran (mis. UI/UX)">
       </label>
       <button class="btn btn-orange" type="submit">Cari</button>
+      <?php if ($hasSearch): ?>
+        <a class="btn btn-ghost" href="?">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </a>
+      <?php endif; ?>
     </form>
   </div>
+
 
   <div class="hero-stats">
     <!-- Stat 1: Tim mencari anggota -->
@@ -117,10 +167,18 @@ try {
   </div>
 </section>
 
+<?php if ($hasSearch): ?>
+  <div style="margin-top: 20px; margin-bottom: 20px;">
+      <p style="margin-top: 10px; font-size: 14px; color: var(--muted);">
+        Hasil pencarian untuk: <b>"<?= htmlspecialchars($q) ?>"</b>
+      </p>
+  </div>
+    <?php endif; ?>
+
 <!-- ======================= TIM MENCARI ANGGOTA ======================= -->
 <section class="block" aria-labelledby="judul-tim">
   <div class="page-head">
-    <h1>Tim yang sedang mencari anggota</h1>
+    <h1><?= $hasSearch ? 'Tim yang cocok dengan pencarian' : 'Tim yang sedang mencari anggota' ?></h1>
     <a href="../tim/list-tim.php">Lihat semua</a>
   </div>
 
@@ -180,7 +238,7 @@ try {
 <!-- ======================= INFO LOMBA ======================= -->
 <section class="block" aria-labelledby="judul-lomba">
   <div class="page-head">
-    <h1>Info lomba</h1>
+    <h1><?= $hasSearch ? 'Info lomba yang cocok' : 'Info lomba' ?></h1>
     <a href="lomba.php">Lihat semua</a>
   </div>
 

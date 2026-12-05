@@ -49,6 +49,14 @@ try {
 <link rel="stylesheet" href="../assets/css/components.css">
 <link rel="stylesheet" href="../assets/css/pages/admin.css">
 
+<?php require_once '../includes/flash.php'; ?>
+
+<?php if ($error_message !== ''): ?>
+    <div class="alert alert-danger" role="alert" style="padding: 12px 16px; background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; border-radius: 8px; margin-bottom: 16px;">
+        <?= htmlspecialchars((string)$error_message, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+<?php endif; ?>
+
 <div class="page-head">
     <div>
         <h1>Data Dosen</h1>
@@ -58,13 +66,6 @@ try {
         <i class="fas fa-plus"></i> Tambah Dosen Baru
     </a>
 </div>
-<?php require_once '../includes/flash.php'; ?>
-
-<?php if ($error_message !== ''): ?>
-    <div class="alert alert-danger" role="alert" style="padding: 12px 16px; background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; border-radius: 8px; margin-bottom: 16px;">
-        <?= htmlspecialchars((string)$error_message, ENT_QUOTES, 'UTF-8') ?>
-    </div>
-<?php endif; ?>
 
 <section class="admin-content-section">
     <!-- Toolbar Pencarian & Filter -->
@@ -137,7 +138,7 @@ try {
                         <td><?= htmlspecialchars($data_dosen['bidang_kepakaran']) ?></td>
                         <td><?= htmlspecialchars($data_dosen['pengalaman']) ?></td>
                         <td>
-                            <span class="badge badge-nasional"><?= htmlspecialchars($data_dosen['jurusan']) ?></span>
+                            <span class="badge badge-nasional"><?= htmlspecialchars($data_dosen['prodi']) ?></span>
                         </td>
                         <td><?= htmlspecialchars($data_dosen['no_wa']) ?></td>
                         <td><?= htmlspecialchars($data_dosen['email']) ?></td>
