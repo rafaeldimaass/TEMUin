@@ -27,7 +27,7 @@ if (!empty($search)) {
     $params[] = "%$search%";
 }
 
-// Filter prodi
+// Filter jurusan
 if (!empty($jurusan_filter)) {
     $query .= " AND pd.jurusan = ?";
     $params[] = $jurusan_filter;
@@ -138,7 +138,7 @@ try {
                         <td><?= htmlspecialchars($data_dosen['bidang_kepakaran']) ?></td>
                         <td><?= htmlspecialchars($data_dosen['pengalaman']) ?></td>
                         <td>
-                            <span class="badge badge-nasional"><?= htmlspecialchars($data_dosen['prodi']) ?></span>
+                            <span class="badge badge-nasional"><?= htmlspecialchars($data_dosen['jurusan']) ?></span>
                         </td>
                         <td><?= htmlspecialchars($data_dosen['no_wa']) ?></td>
                         <td><?= htmlspecialchars($data_dosen['email']) ?></td>

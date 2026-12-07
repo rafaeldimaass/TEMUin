@@ -77,8 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				$stmt->execute([$nama, $email, password_hash($password, PASSWORD_DEFAULT), $role, $no_wa]);
 				$user_id = $stmt->fetchColumn();
 
-				$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, no_wa, prodi, jurusan, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-				$stmt->execute([$user_id, $nip, $no_wa, $prodi, $prodi, $bidang_kepakaran, $pengalaman, $foto_profil]);
+				$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, prodi, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?)');
+
+				$stmt->execute([$user_id, $nip, $prodi, $bidang_kepakaran, $pengalaman, $foto_profil]);
 
 				$pdo->commit();
 				$_SESSION['success'] = 'Dosen berhasil ditambahkan.';

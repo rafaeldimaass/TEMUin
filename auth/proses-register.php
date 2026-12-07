@@ -12,9 +12,9 @@ $nama = trim($_POST['nama'] ?? '');
 $email = strtolower(trim($_POST['email'] ?? ''));
 $password = $_POST['password'] ?? '';
 $confirmPassword = $_POST['confirm_password'] ?? $password;
-$role = strtolower(trim($_POST['role'] ?? 'mahasiswa'));
 
-$allowedRoles = ['mahasiswa', 'dosen', 'admin'];
+// Registrasi mandiri hanya diperbolehkan untuk mahasiswa
+$role = 'mahasiswa';
 
 
 $_SESSION['register_old'] = [
@@ -52,23 +52,9 @@ if ($password !== $confirmPassword) {
     exit;
 }
 
-if (!in_array($role, $allowedRoles, true)) {
-    $role = 'mahasiswa';
-}
-
-$host = $_ENV['DB_HOST'] ?? '127.0.0.1';
-$dbName = $_ENV['DB_NAME'] ?? 'temuin_db';
-$dbUser = $_ENV['DB_USER'] ?? 'postgres';
-$dbPass = $_ENV['DB_PASS'] ?? 'postgres';
-$dbPort = $_ENV['DB_PORT'] ?? '5432';
-
-$dsn = "pgsql:host={$host};port={$dbPort};dbname={$dbName};user={$dbUser};password={$dbPass}";
+// koneksi manual kuhapus, soalnya udah require diatas
 
 try {
-    $pdo = new PDO($dsn, $dbUser, $dbPass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
 
     $cek = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
     $cek->execute([':email' => $email]);
@@ -79,20 +65,30 @@ try {
         exit;
     }
 
+    // efisiensi kode aja, maksa role jadi mahasiswa
+    
     $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-    $stmt = $pdo->prepare('INSERT INTO users (nama, email, password, role) VALUES (:nama, :email, :password, :role)');
-    $stmt->execute([
-        ':nama' => $nama,
-        ':email' => $email,
-        ':password' => $hashedPassword,
-        ':role' => $role,
-    ]);
+    $pdo->beginTransaction();
+
+    $stmt = $pdo->prepare("INSERT INTO users (nama, email, password, role) VALUES (:nama, :email, :password, 'mahasiswa')");
+
+    $stmt->execute([':nama' => $nama, ':email' => $email, ':password' => $hashedPassword,]);
+
+    $pdo->commit();
 
     $_SESSION['register_success'] = 'Registrasi berhasil. Silakan login.';
+    unset($_SESSION['register_old']);
+
     header('Location: login.php');
     exit;
+
 } catch (PDOException $e) {
+    // Batalkan transaksi jika terjadi error, tambahin rollback
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
     error_log($e->getMessage());
     $_SESSION['register_error'] = 'Registrasi gagal. Silakan coba lagi.';
     header('Location: register.php');

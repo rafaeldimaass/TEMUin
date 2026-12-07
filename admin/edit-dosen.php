@@ -16,7 +16,7 @@ if ($id <= 0) {
 }
 
 // Ambil data dosen dari database
-$stmt = $pdo->prepare('SELECT u.*, pd.nip, pd.prodi, pd.bidang_kepakaran, pd.pengalaman, pd.foto_profil
+$stmt = $pdo->prepare('SELECT u.*, pd.nip, pd.jurusan, pd.bidang_kepakaran, pd.pengalaman, pd.foto_profil
                        FROM users u
                        LEFT JOIN profil_dosen pd ON pd.user_id = u.id 
                        WHERE u.id = ? LIMIT 1');
@@ -37,7 +37,7 @@ if (is_array($raw_error)) {
 } else {
 	$error_message = (string) $raw_error;
 }
-$prodi_options = [
+$jurusan_options = [
 	'Teknologi Informasi',
 	'Teknik Elektro',
 	'Teknik Mesin',
@@ -51,7 +51,7 @@ $prodi_options = [
 $val_nama             = $_POST['nama'] ?? ($dosen['nama'] ?? '');
 $val_nip              = $_POST['nip'] ?? ($dosen['nip'] ?? '');
 $val_role             = $_POST['role'] ?? ($dosen['role'] ?? '');
-$val_prodi            = $_POST['prodi'] ?? ($dosen['prodi'] ?? '');
+$val_jurusan            = $_POST['jurusan'] ?? ($dosen['jurusan'] ?? '');
 $val_no_wa            = $_POST['no_wa'] ?? ($dosen['no_wa'] ?? '');
 $val_email            = $_POST['email'] ?? ($dosen['email'] ?? '');
 $val_bidang_kepakaran = $_POST['bidang_kepakaran'] ?? ($dosen['bidang_kepakaran'] ?? '');
@@ -131,11 +131,11 @@ require_once '../includes/sidebar.php';
 						</div>
 
 						<div class="tim-input-group">
-							<label for="prodi">Program Studi</label>
-							<select id="prodi" name="prodi" required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-family: inherit;">
+							<label for="jurusan">Program Studi</label>
+							<select id="jurusan" name="jurusan" required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-family: inherit;">
 								<option value="">Pilih program studi</option>
-								<?php foreach ($prodi_options as $option): ?>
-									<option value="<?= htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>" <?= ($val_prodi === $option) ? 'selected' : '' ?>>
+								<?php foreach ($jurusan_options as $option): ?>
+									<option value="<?= htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>" <?= ($val_jurusan === $option) ? 'selected' : '' ?>>
 										<?= htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>
 									</option>
 								<?php endforeach; ?>

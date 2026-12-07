@@ -240,7 +240,7 @@ try {
         <?php else: ?>
             <div class="empty-state">
                 <p>Anda belum pernah membuat atau membentuk tim lomba.</p>
-                <a href="buat-tim.php" class="btn btn-navy" style="padding: 10px 16px; display: inline-block;">Buat Tim Baru Sekarang</a>
+                <a href="../tim/buat-tim.php" class="btn btn-navy" style="padding: 10px 16px; display: inline-block;">Buat Tim Baru Sekarang</a>
             </div>
         <?php endif; ?>
 
@@ -308,7 +308,7 @@ try {
         <?php else: ?>
             <div class="empty-state">
                 <p>Anda belum pernah mengirim lamaran ke tim manapun.</p>
-                <a href="list-tim.php" class="btn btn-navy" style="padding: 10px 16px; display: inline-block;">Cari Tim yang Membuka Lowongan</a>
+                <a href="../tim/list-tim.php" class="btn btn-navy" style="padding: 10px 16px; display: inline-block;">Cari Tim yang Membuka Lowongan</a>
             </div>
         <?php endif; ?>
     <?php endif; ?>
