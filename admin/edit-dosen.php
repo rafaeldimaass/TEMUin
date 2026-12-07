@@ -16,10 +16,10 @@ if ($id <= 0) {
 }
 
 // Ambil data dosen dari database
-$stmt = $pdo->prepare('SELECT u.*, pd.nip, pd.jurusan, pd.bidang_kepakaran, pd.pengalaman, pd.foto_profil
+$stmt = $pdo->prepare("SELECT u.*, pd.nip, pd.jurusan, pd.bidang_kepakaran, pd.pengalaman, pd.foto_profil
                        FROM users u
                        LEFT JOIN profil_dosen pd ON pd.user_id = u.id 
-                       WHERE u.id = ? LIMIT 1');
+                       WHERE u.id = ? AND u.role = 'dosen' LIMIT 1");
 $stmt->execute([$id]);
 $dosen = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -50,7 +50,6 @@ $jurusan_options = [
 // Gunakan data dari $_POST jika gagal submit, atau dari database saat pertama dibuka
 $val_nama             = $_POST['nama'] ?? ($dosen['nama'] ?? '');
 $val_nip              = $_POST['nip'] ?? ($dosen['nip'] ?? '');
-$val_role             = $_POST['role'] ?? ($dosen['role'] ?? '');
 $val_jurusan            = $_POST['jurusan'] ?? ($dosen['jurusan'] ?? '');
 $val_no_wa            = $_POST['no_wa'] ?? ($dosen['no_wa'] ?? '');
 $val_email            = $_POST['email'] ?? ($dosen['email'] ?? '');
@@ -120,20 +119,11 @@ require_once '../includes/sidebar.php';
 							<small class="tim-hint">Nomor Induk Pegawai resmi dosen.</small>
 						</div>
 
-						<div class="tim-input-group">
-							<label for="role">Role</label>
-							<select id="role" name="role" required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-family: inherit;">
-								<option value="">Pilih role</option>
-								<option value="dosen" <?= ($val_role === 'dosen') ? 'selected' : '' ?>>Dosen</option>
-								<option value="admin" <?= ($val_role === 'admin') ? 'selected' : '' ?>>Admin</option>
-							</select>
-							<small class="tim-hint">Pilih role akun yang digunakan.</small>
-						</div>
 
 						<div class="tim-input-group">
-							<label for="jurusan">Program Studi</label>
+							<label for="jurusan">Jurusan</label>
 							<select id="jurusan" name="jurusan" required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-family: inherit;">
-								<option value="">Pilih program studi</option>
+								<option value="">Pilih jurusan</option>
 								<?php foreach ($jurusan_options as $option): ?>
 									<option value="<?= htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>" <?= ($val_jurusan === $option) ? 'selected' : '' ?>>
 										<?= htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>
