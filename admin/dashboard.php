@@ -74,14 +74,14 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
     <h2>Overview Sistem</h2>
     <div class="admin-actions">
       <!-- Tombol untuk menuju menu laporan[cite: 4] -->
-      <a href="cetak-laporan.php" class="btn btn-navy">
+      <!-- <a href="cetak-laporan.php" class="btn btn-navy">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
           <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2"></path>
           <polyline points="17 9 12 14 7 9"></polyline>
           <path d="M12 14V4"></path>
         </svg>
         Cetak Rekapitulasi
-      </a>
+      </a> -->
     </div>
   </div>
 

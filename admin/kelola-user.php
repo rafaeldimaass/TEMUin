@@ -76,9 +76,14 @@ unset($_SESSION['success'], $_SESSION['error']);
     <h1>Data Pengguna</h1>
     <p>Kelola data pengguna TEMUin</p>
   </div>
-  <a class="btn btn-navy" href="buat-user.php">
-    <i class="fas fa-plus"></i> Tambah User Baru
-  </a>
+   <div style="display:flex; gap:8px;">
+    <a class="btn btn-navy" href="buat-user.php">
+      <i class="fas fa-plus"></i> Tambah User Baru
+    </a>
+    <a class="btn btn-navy" href="cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'pengguna'], array_intersect_key($_GET, array_flip(['search', 'role'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;">
+      <i class="fas fa-file-pdf"></i> Cetak Rekapitulasi
+    </a>
+  </div>
 </div>
 
 <section class="admin-content-section">
