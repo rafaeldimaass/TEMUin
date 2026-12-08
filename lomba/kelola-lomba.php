@@ -60,6 +60,10 @@ try {
     <div class="btn-create">
         <a class="btn btn-navy" href="../lomba/buat-lomba.php">
             <i class="fas fa-plus"></i>info lomba</a>
+        </a>    
+         <a class="btn btn-navy" href="../admin/cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'lomba'], array_intersect_key($_GET, array_flip(['q'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;">
+          <i class="fas fa-file-pdf"></i> Cetak Rekapitulasi
+        </a>
     </div>
 </div>
 

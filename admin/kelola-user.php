@@ -19,7 +19,7 @@ $where = [];
 $params = [];
 
 if ($search !== '') {
-  $where[] = '(u.nama LIKE :search_nama OR u.email LIKE :search_email OR u.no_wa LIKE :search_wa)';
+  $where[] = '(u.nama ILIKE :search_nama OR u.email LIKE :search_email OR u.no_wa LIKE :search_wa)';
   $searchTerm = '%' . $search . '%';
   $params['search_nama'] = $searchTerm;
   $params['search_email'] = $searchTerm;
@@ -33,9 +33,10 @@ if (in_array($role, $allowedRoles, true)) {
 
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 $stmtUser = $pdo->prepare(
-  "SELECT u.id, u.nama, u.email, u.role, u.no_wa, pd.foto_profil 
+  "SELECT u.id, u.nama, u.email, u.role, u.no_wa, COALESCE(pd.foto_profil, pm.foto_profil) AS foto_profil
    FROM users AS u
-   LEFT JOIN profil_dosen AS pd ON pd.user_id = u.id  
+   LEFT JOIN profil_dosen AS pd ON pd.user_id = u.id
+   LEFT JOIN profil_mahasiswa AS pm ON pm.user_id = u.id  
    $whereSql 
    ORDER BY u.nama"
 );
@@ -50,15 +51,39 @@ $totalUser = count($User);
 <link rel="stylesheet" href="../assets/css/pages/tim.css">
 <link rel="stylesheet" href="../assets/css/pages/admin.css">
 
+<?php
+$flash_success = $_SESSION['success'] ?? '';
+$flash_error   = $_SESSION['error'] ?? '';
+unset($_SESSION['success'], $_SESSION['error']);
+?>
+
+<?php if ($flash_success !== ''): ?>
+  <div class="alert alert-success" role="alert" style="padding: 14px 20px; background: #dcfce7; color: #166534; border: 1px solid #22c55e; border-radius: 8px; margin-bottom: 20px; font-weight: 500; display: flex; justify-content: space-between; align-items: center;">
+    <span><?= htmlspecialchars($flash_success, ENT_QUOTES, 'UTF-8') ?></span>
+    <button type="button" onclick="this.parentElement.style.display='none';" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #166534;">&times;</button>
+  </div>
+<?php endif; ?>
+
+<?php if ($flash_error !== ''): ?>
+  <div class="alert alert-danger" role="alert" style="padding: 14px 20px; background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; border-radius: 8px; margin-bottom: 20px; font-weight: 500; display: flex; justify-content: space-between; align-items: center;">
+    <span><?= htmlspecialchars($flash_error, ENT_QUOTES, 'UTF-8') ?></span>
+    <button type="button" onclick="this.parentElement.style.display='none';" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #991b1b;">&times;</button>
+  </div>
+<?php endif; ?>
 
 <div class="page-head">
   <div>
     <h1>Data Pengguna</h1>
     <p>Kelola data pengguna TEMUin</p>
   </div>
-  <a class="btn btn-navy" href="buat-user.php">
-    <i class="fas fa-plus"></i> Tambah User Baru
-  </a>
+   <div style="display:flex; gap:8px;">
+    <a class="btn btn-navy" href="buat-user.php">
+      <i class="fas fa-plus"></i> Tambah User Baru
+    </a>
+    <a class="btn btn-navy" href="cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'pengguna'], array_intersect_key($_GET, array_flip(['search', 'role'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;">
+      <i class="fas fa-file-pdf"></i> Cetak Rekapitulasi
+    </a>
+  </div>
 </div>
 
 <section class="admin-content-section">
@@ -95,7 +120,7 @@ $totalUser = count($User);
       <span class="table-card-count">Total: <?= $totalUser ?> Pengguna</span>
     </div>
 
-    <div class="table-card">
+  
       <div class="table-responsive">
         <table class="table-admin">
           <thead>
@@ -108,7 +133,7 @@ $totalUser = count($User);
               <th class="text-center">Aksi</th>
             </tr>
           </thead>
-                <tbody style="font-size: 12px; font-weight: 500; color: #1f2937;">
+          <tbody>
             <?php if (empty($User)): ?>
               <tr>
                 <td colspan="6" class="text-center" style="padding: 20px;">Belum ada data pengguna.</td>
@@ -120,7 +145,7 @@ $totalUser = count($User);
                   <td class="role-cell">
                     <div class="profile-cell">
                       <?php if (!empty($user['foto_profil'])): ?>
-                        <img class="avatar avatar-blue" src="<?= htmlspecialchars($user['foto_profil'], ENT_QUOTES, 'UTF-8') ?>" alt="Foto profil <?= htmlspecialchars($user['nama'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                        <img class="avatar avatar-blue" src="../assets/uploads/profile/<?= htmlspecialchars($user['foto_profil'], ENT_QUOTES, 'UTF-8') ?>" alt="Foto profil <?= htmlspecialchars($user['nama'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
                       <?php else: ?>
                         <div class="avatar avatar-blue"><?= htmlspecialchars(strtoupper(substr($user['nama'] ?? '', 0, 2)), ENT_QUOTES, 'UTF-8') ?></div>
                       <?php endif; ?>
@@ -137,9 +162,11 @@ $totalUser = count($User);
                       <a href="edit-user.php?id=<?= urlencode($user['id']) ?>" class="btn-action btn-edit">
                         <i class="fas fa-edit"></i> Edit
                       </a>
-                      <a href="hapus-user.php?id=<?= urlencode($user['id']) ?>" class="btn-action btn-delete" onclick="return confirm('Apakah Anda yakin ingin menghapus data dosen ini?');">
-                        <i class="fas fa-trash"></i> Hapus
-                      </a>
+                      <?php if (in_array($user['role'] ?? '', ['dosen', 'mahasiswa'], true)): ?>
+                        <a href="hapus-user.php?role=<?= urlencode($user['role']) ?>&id=<?= urlencode($user['id']) ?>&from=kelola-user" class="btn-action btn-delete" onclick="return confirm('Apakah Anda yakin ingin menghapus pengguna ini?');">
+                          <i class="fas fa-trash"></i> Hapus
+                        </a>
+                      <?php endif; ?>
                     </div>
                   </td>
                 </tr>
@@ -148,7 +175,7 @@ $totalUser = count($User);
           </tbody>
         </table>
       </div>
-    </div>
+    
   </div>
 </section>
 

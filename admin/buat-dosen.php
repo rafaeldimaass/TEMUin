@@ -9,8 +9,7 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
 require_once '../includes/koneksi.php';
 
 $page_title = 'Tambah Dosen | TEMUin';
-$error_message = '';
-$prodi_options = [
+$jurusan_options = [
 	'Teknologi Informasi',
 	'Teknik Elektro',
 	'Teknik Mesin',
@@ -69,16 +68,16 @@ require_once '../includes/sidebar.php';
 						</div>
 
 						<div class="tim-input-group">
-							<label for="prodi">Program Studi</label>
-							<select id="prodi" name="prodi" required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-family: inherit;">
-								<option value="">Pilih program studi</option>
-								<?php foreach ($prodi_options as $option): ?>
-									<option value="<?= htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>" <?= (($_POST['prodi'] ?? '') === $option) ? 'selected' : '' ?>>
+							<label for="jurusan">Jurusan</label>
+							<select id="jurusan" name="jurusan" required style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-family: inherit;">
+								<option value="">Pilih jurusan</option>
+								<?php foreach ($jurusan_options as $option): ?>
+									<option value="<?= htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>" <?= (($_POST['jurusan'] ?? '') === $option) ? 'selected' : '' ?>>
 										<?= htmlspecialchars($option, ENT_QUOTES, 'UTF-8') ?>
 									</option>
 								<?php endforeach; ?>
 							</select>
-							<small class="tim-hint">Pilih homebase program studi dosen.</small>
+							<small class="tim-hint">Pilih jurusan dosen pembimbing.</small>
 						</div>
 					</div>
 

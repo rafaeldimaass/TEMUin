@@ -10,12 +10,13 @@ require_once '../includes/koneksi.php';
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if ($id <= 0) {
-	header('Location: data-pengguna.php');
+	header('Location: kelola-user.php');
 	exit;
 }
 
 $page_title = 'Edit Pengguna | TEMUin';
-$error_message = '';
+$error_message = $_SESSION['error'] ?? '';
+unset($_SESSION['error']);
 $role_options = [
 	'mahasiswa' => 'Mahasiswa',
 	'dosen'     => 'Dosen',
@@ -32,7 +33,7 @@ try {
 }
 
 if (!$user) {
-	header('Location: data-pengguna.php');
+	header('Location: kelola-user.php');
 	exit;
 }
 
@@ -105,7 +106,7 @@ require_once '../includes/sidebar.php';
 
 						<div class="tim-input-group">
 							<label for="password">Password Baru <span style="font-weight: 400; color: #64748b;">(Opsional)</span></label>
-							<input type="password" id="password" name="password" minlength="6" autocomplete="new-password" placeholder="Kosongkan jika tidak ingin mengubah password">
+							<input type="password" id="password" name="password" minlength="8" autocomplete="new-password" placeholder="Kosongkan jika tidak ingin mengubah password">
 							<small class="tim-hint">Isi hanya jika ingin mengganti password akun.</small>
 						</div>
 					</div>

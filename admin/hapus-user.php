@@ -19,8 +19,11 @@ if (!in_array($role, ['dosen', 'mahasiswa'], true)) {
     exit;
 }
 
-$back        = $role === 'dosen' ? 'data-dosen.php' : 'data-mahasiswa.php';
-$tabelProfil = $role === 'dosen' ? 'profil_dosen' : 'profil_mahasiswa';
+if (($_GET['from'] ?? '') === 'kelola-user') {
+    $back = 'kelola-user.php';
+} else {
+    $back = $role === 'dosen' ? 'data-dosen.php' : 'data-mahasiswa.php';
+}$tabelProfil = $role === 'dosen' ? 'profil_dosen' : 'profil_mahasiswa';
 
 // Pastikan user ada dan role-nya sesuai (supaya akun admin tidak bisa terhapus dari sini)
 $stmt = $pdo->prepare(

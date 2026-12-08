@@ -99,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 					$stmt->execute([$nip, $jurusan, $bidang_kepakaran, $pengalaman, $foto_profil, $id]);
 				} else {
 					// Dosen yang belum punya baris profil -> buatkan
-					$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, jurusan, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?, ?)');
+					$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, jurusan, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?)');
 					$stmt->execute([$id, $nip, $jurusan, $bidang_kepakaran, $pengalaman, $foto_profil]);
 				}
 
