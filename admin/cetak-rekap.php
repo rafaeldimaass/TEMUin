@@ -327,11 +327,9 @@ try {
     error_log('Gagal membuat rekapitulasi: ' . $e->getMessage());
 
     http_response_code(500);
+    header('Content-Type: text/plain; charset=UTF-8');
 
-    echo '<h3>Debug Cetak Rekapitulasi</h3>';
-    echo '<pre>';
-    echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
-    echo '</pre>';
+    echo 'Gagal membuat rekapitulasi. Silakan coba lagi atau hubungi administrator.';
 
     exit;
 }
