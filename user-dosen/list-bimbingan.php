@@ -13,36 +13,68 @@ $dosenId = $_SESSION['user_id'];
 $namaDosen = $_SESSION['nama'] ?? 'Dosen';
 
 // 1. Proses aksi Terima / Tolak pengajuan bimbingan via POST
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $pengajuanId = filter_input(INPUT_POST, 'pengajuan_id', FILTER_VALIDATE_INT);
     $aksi = $_POST['aksi'] ?? '';
 
-    $statusBaru = null;
-    if ($aksi === 'terima') {
-        $statusBaru = 'diterima';
-    } elseif ($aksi === 'tolak') {
-        $statusBaru = 'ditolak';
-    }
+    try {
+        if ($aksi === 'tutup' || $aksi === 'buka') {
 
-    if ($pengajuanId && $statusBaru) {
-        try {
+            $statusKetersediaanBaru = ($aksi === 'tutup')
+                ? 'ditutup'
+                : 'terbuka';
+
+            $stmtUpdate = $pdo->prepare("
+                UPDATE profil_dosen
+                SET status_bimbingan = :status
+                WHERE user_id = :dosen_id
+            ");
+
+            $stmtUpdate->execute([
+                ':status' => $statusKetersediaanBaru,
+                ':dosen_id' => $dosenId
+            ]);
+
+            header("Location: list-bimbingan.php?status_updated=1");
+            exit;
+        }
+
+        $pengajuanId = filter_input(
+            INPUT_POST,
+            'pengajuan_id',
+            FILTER_VALIDATE_INT
+        );
+
+        $statusBaru = null;
+
+        if ($aksi === 'terima') {
+            $statusBaru = 'diterima';
+        } elseif ($aksi === 'tolak') {
+            $statusBaru = 'ditolak';
+        }
+
+        if ($pengajuanId && $statusBaru) {
             $stmtUpdate = $pdo->prepare("
                 UPDATE pengajuan_bimbingan
                 SET status = :status
                 WHERE id = :id AND dosen_id = :dosen_id
             ");
+
             $stmtUpdate->execute([
-                ':status'   => $statusBaru,
-                ':id'       => $pengajuanId,
-                ':dosen_id' => $dosenId,
+                ':status' => $statusBaru,
+                ':id' => $pengajuanId,
+                ':dosen_id' => $dosenId
             ]);
+
             header("Location: list-bimbingan.php?status_updated=1");
             exit;
-        } catch (PDOException $e) {
-            $errorMsg = "Gagal memperbarui status pengajuan: " . $e->getMessage();
         }
+
+    } catch (PDOException $e) {
+        $errorMsg = "Gagal memperbarui data: " . $e->getMessage();
     }
 }
+
 
 $page_title = "Pengajuan Bimbingan | TEMUIN";
 require_once __DIR__ . '/../includes/header.php';
@@ -140,11 +172,24 @@ $avatarColors = ['avatar-blue', 'avatar-pink', 'avatar-orange'];
     <p class="team-desc">Kuota bimbingan tersisa: <?= (int)$kuotaTersisa ?> Tim. Anda <?= ($statusKetersediaan === 'terbuka') ? 'masih dapat menerima pengajuan baru.' : 'sedang tidak menerima pengajuan baru.' ?></p>
   </div>
 
+  
   <div class="action-group">
-    <button type="button" class="btn-close-vacancy"><?= ($statusKetersediaan === 'terbuka') ? 'Tutup Penerimaan' : 'Buka Penerimaan' ?></button>
-    <a href="#" class="btn btn-ghost">Edit Preferensi</a>
+      <form method="POST">
+          <button
+              type="submit"
+              name="aksi"
+              value="<?= ($statusKetersediaan === 'terbuka') ? 'tutup' : 'buka' ?>"
+              class="btn-close-vacancy"
+              onclick="return confirm('<?= ($statusKetersediaan === 'terbuka') ? 'Yakin ingin menutup penerimaan bimbingan?' : 'Yakin ingin membuka kembali penerimaan bimbingan?' ?>')"
+          >
+              <?= ($statusKetersediaan === 'terbuka')
+                  ? 'Tutup Penerimaan'
+                  : 'Buka Penerimaan' ?>
+          </button>
+      </form>
   </div>
 </div>
+
 
 <div class="table-card">
   <!-- Header Card -->

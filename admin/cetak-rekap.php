@@ -232,8 +232,8 @@ try {
         $sql = "
         SELECT
             t.id,
-            COALESCE(NULLIF(t.nama_tim,''), NULLIF(t.judul,''), '-') AS nama_tim,
-            COALESCE(NULLIF(t.nama_lomba,''), NULLIF(t.judul,''), '-') AS nama_lomba,
+            COALESCE(NULLIF(t.nama_tim,''), '-') AS nama_tim,
+            COALESCE(NULLIF(t.nama_lomba,''), '-') AS nama_lomba,
             COALESCE(t.kategori,'-') AS kategori,
             COALESCE(t.status_tim,'-') AS status_tim,
             COALESCE(u.nama,'-') AS ketua,
@@ -275,6 +275,7 @@ try {
             ) anggota
         ) ag ON TRUE
 
+        WHERE LOWER(COALESCE(t.status_tim, '')) = 'closed'
         
         ORDER BY t.created_at DESC NULLS LAST, t.id DESC
     ";
@@ -324,8 +325,14 @@ try {
     $pdf->output('Rekap_' . ucfirst($jenis) . '_' . date('Ymd_His') . '.pdf');
 } catch (Throwable $e) {
     error_log('Gagal membuat rekapitulasi: ' . $e->getMessage());
+
     http_response_code(500);
-    echo 'Gagal membuat rekapitulasi. Periksa log error server.';
+
+    echo '<h3>Debug Cetak Rekapitulasi</h3>';
+    echo '<pre>';
+    echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+    echo '</pre>';
+
     exit;
 }
 

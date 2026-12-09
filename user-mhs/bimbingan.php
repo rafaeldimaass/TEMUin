@@ -37,17 +37,19 @@ $dosenDipilih = null;
 if ($dosenId > 0) {
     try {
         $stmtDosen = $pdo->prepare("
-        SELECT
-        u.id,
-        u.nama,
-        u.email,
-        pd.foto_profil AS profil_dosen
-        FROM users u
-        LEFT JOIN profil_dosen pd ON pd.user_id = u.id
-        WHERE u.id = :id
-        AND u.role = 'dosen'
-        LIMIT 1
-        ");        
+            SELECT
+                u.id,
+                u.nama,
+                u.email,
+                pd.foto_profil AS profil_dosen,
+                LOWER(TRIM(COALESCE(pd.status_bimbingan, ''))) AS status_bimbingan
+            FROM users u
+            LEFT JOIN profil_dosen pd ON pd.user_id = u.id
+            WHERE u.id = :id
+            AND u.role = 'dosen'
+            LIMIT 1
+        ");
+        
         $stmtDosen->execute([':id' => $dosenId]);
         $fetchedDosen = $stmtDosen->fetch(PDO::FETCH_ASSOC);
         if ($fetchedDosen) {
@@ -80,44 +82,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validasi dosen berdasarkan $dosenDipilih yang sudah diverifikasi dari DB
     $dosenValid = $dosenDipilih && $postDosenId && ((int) $dosenDipilih['id'] === $postDosenId);
 
+    
     if (!$timId || !$timValid) {
         $errorMsg = "Pilih tim yang valid terlebih dahulu.";
+
     } elseif (!$dosenValid) {
         $errorMsg = "Dosen pembimbing tidak valid.";
+
     } elseif ($proposalInput === '') {
         $errorMsg = "Link atau catatan proposal/dokumen wajib diisi.";
+
+    } elseif (
+        strtolower(trim((string) ($dosenDipilih['status_bimbingan'] ?? ''))) !== 'terbuka'
+    ) {
+        $errorMsg = "Maaf, dosen ini sedang menutup penerimaan bimbingan.";
+
     } else {
         try {
-            // Cek apakah tim ini sudah pernah mengajukan ke dosen yang sama (kecuali jika sebelumnya ditolak)
+            // Cek pengajuan sebelumnya
             $stmtCek = $pdo->prepare("
                 SELECT id, status
                 FROM pengajuan_bimbingan
-                WHERE tim_id = :tim_id AND dosen_id = :dosen_id
+                WHERE tim_id = :tim_id
+                AND dosen_id = :dosen_id
                 ORDER BY id DESC
                 LIMIT 1
             ");
+
             $stmtCek->execute([
-                ':tim_id'   => $timId,
+                ':tim_id' => $timId,
                 ':dosen_id' => (int) $dosenDipilih['id'],
             ]);
+
             $existing = $stmtCek->fetch(PDO::FETCH_ASSOC);
 
             if ($existing && strtolower((string) $existing['status']) !== 'ditolak') {
-                $errorMsg = "Tim ini sudah memiliki pengajuan bimbingan ke dosen tersebut dengan status: " . htmlspecialchars($existing['status']) . ".";
+                $errorMsg = "Tim ini sudah memiliki pengajuan bimbingan ke dosen tersebut dengan status: "
+                    . htmlspecialchars($existing['status']) . ".";
+
             } else {
                 $stmtInsert = $pdo->prepare("
-                    INSERT INTO pengajuan_bimbingan (tim_id, dosen_id, proposal, status)
-                    VALUES (:tim_id, :dosen_id, :proposal, 'menunggu')
+                    INSERT INTO pengajuan_bimbingan
+                        (tim_id, dosen_id, proposal, status)
+                    VALUES
+                        (:tim_id, :dosen_id, :proposal, 'menunggu')
                 ");
+
                 $stmtInsert->execute([
-                    ':tim_id'   => $timId,
+                    ':tim_id' => $timId,
                     ':dosen_id' => (int) $dosenDipilih['id'],
                     ':proposal' => $proposalInput,
                 ]);
 
-                header("Location: " . basename(__FILE__) . "?dosen_id=" . (int) $dosenDipilih['id'] . "&submitted=1");
+                header(
+                    "Location: " . basename(__FILE__) .
+                    "?dosen_id=" . (int) $dosenDipilih['id'] .
+                    "&submitted=1"
+                );
                 exit;
             }
+
         } catch (PDOException $e) {
             $errorMsg = "Gagal menyimpan pengajuan bimbingan: " . $e->getMessage();
         }
@@ -244,7 +268,12 @@ require_once __DIR__ . '/../includes/header.php';
 
         <div class="card-actions" style="justify-content: flex-end; gap: 10px;">
             <a href="../dashboard.php" class="btn btn-ghost">Kembali</a>
-            <button type="submit" class="btn btn-orange" <?= (!$dosenDipilih || count($timSaya) === 0) ? 'disabled' : '' ?>>
+            <button type="submit" class="btn btn-orange"
+                <?= (
+                    !$dosenDipilih ||
+                    count($timSaya) === 0 ||
+                    strtolower(trim((string) ($dosenDipilih['status_bimbingan'] ?? ''))) !== 'terbuka'
+                ) ? 'disabled' : '' ?>>
                 Kirim Pengajuan
             </button>
         </div>
