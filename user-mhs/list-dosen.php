@@ -13,10 +13,18 @@ require_once '../includes/header.php';
 $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
 
 $q = $_GET['q'] ?? '';
-$sql = "SELECT u.id, u.nama, pd.foto_profil, pd.bidang_kepakaran, pd.pengalaman
+
+$sql = "SELECT 
+            u.id, 
+            u.nama, 
+            pd.foto_profil, 
+            pd.bidang_kepakaran, 
+            pd.pengalaman,
+            pd.status_bimbingan
         FROM users u 
         JOIN profil_dosen pd ON u.id = pd.user_id 
         WHERE u.role = 'dosen'";
+
 $params = [];
 
 if (!empty($q)) {
@@ -96,7 +104,17 @@ $dosen_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <p class="desc"><?= htmlspecialchars(!empty($dosen['pengalaman']) ? $dosen['pengalaman'] : 'Siap membimbing mahasiswa untuk persiapan lomba dan riset.') ?></p>
 
                         <div class="card-actions">
-                        <a class="btn btn-orange btn-block" href="bimbingan.php?dosen_id=<?= (int) $dosen['id'] ?>">Ajukan Bimbingan</a>                        </div>
+                            <?php if (($dosen['status_bimbingan'] ?? '') === 'terbuka'): ?>
+                            <a class="btn btn-orange btn-block"
+                            href="bimbingan.php?dosen_id=<?= (int) $dosen['id'] ?>">
+                                Ajukan Bimbingan
+                            </a>
+                            <?php else: ?>
+                                <button class="btn btn-block" disabled>
+                                    Penerimaan Ditutup
+                                </button>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </article>
             <?php endforeach; ?>
