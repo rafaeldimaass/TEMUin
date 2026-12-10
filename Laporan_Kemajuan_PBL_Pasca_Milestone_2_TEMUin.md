@@ -1,14 +1,13 @@
 # Laporan Kemajuan PBL Pasca Milestone 2: TEMUin
 
-**Jurusan Teknologi Informasi · Politeknik Negeri Malang · Mata Kuliah Sistem Informasi Manajemen**
+**Jurusan Teknologi Informasi · Politeknik Negeri Malang**
 
 ## LAPORAN KEMAJUAN PROJECT-BASED LEARNING (PBL)
-### PASCA MILESTONE 2, MATA KULIAH SISTEM INFORMASI MANAJEMEN
+### PASCA MILESTONE 2
 
 **TEMUin: Sistem Informasi Berbasis Web untuk Pembentukan Tim Kompetisi Mahasiswa dan Pengajuan Dosen Pembimbing Linear di JTI Polinema**
 
 Kelompok 5 · Kelas TI 2G · Semester 3 · Tahun Akademik 2026/2027
-Dosen Pengampu: Dr. Indra Dharma Wijaya, S.T., M.MT.
 Repositori: [github.com/rafaeldimaass/TEMUin](https://github.com/rafaeldimaass/TEMUin) (branch `main`, commit terakhir `1436da2`, 9 Desember 2026)
 
 | No | Nama Mahasiswa | NIM | Peran dalam Proyek |
