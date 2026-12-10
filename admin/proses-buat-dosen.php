@@ -8,7 +8,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 
 require_once '../includes/koneksi.php';
 
-$prodi_options = [
+$jurusan_options = [
 	'Teknologi Informasi',
 	'Teknik Elektro',
 	'Teknik Mesin',
@@ -25,12 +25,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	$role = 'dosen';
 	$nip = trim($_POST['nip'] ?? '');
 	$no_wa = trim($_POST['no_wa'] ?? '');
-	$prodi = trim($_POST['prodi'] ?? '');
+	$jurusan = trim($_POST['jurusan'] ?? '');
 	$bidang_kepakaran = trim($_POST['bidang_kepakaran'] ?? '');
 	$pengalaman = trim($_POST['pengalaman'] ?? '');
 	$foto_profil = null;
 
-	if ($nama === '' || $email === '' || $password === '' || $role === '' || $nip === '' || $no_wa === '' || $prodi === '' || $bidang_kepakaran === '' || $pengalaman === '') {
+	if ($nama === '' || $email === '' || $password === '' || $role === '' || $nip === '' || $no_wa === '' || $jurusan === '' || $bidang_kepakaran === '' || $pengalaman === '') {
 		$error_message = 'Semua field wajib diisi.';
 	} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 		$error_message = 'Format email tidak valid.';
@@ -38,8 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$error_message = 'Password harus terdiri dari minimal 8 karakter.';
 	} elseif (!in_array($role, ['dosen', 'admin', 'mahasiswa'], true)) {
 		$error_message = 'Role yang dipilih tidak valid.';
-	} elseif (!in_array($prodi, $prodi_options, true)) {
-		$error_message = 'Program studi yang dipilih tidak valid.';
+	} elseif (!in_array($jurusan, $jurusan_options, true)) {
+		$error_message = 'Jurusan yang dipilih tidak valid.';
 	} elseif (isset($_FILES['foto_profil']) && $_FILES['foto_profil']['error'] !== UPLOAD_ERR_NO_FILE && $_FILES['foto_profil']['error'] !== UPLOAD_ERR_OK) {
 		$error_message = 'Foto gagal diunggah.';
 	} else {
@@ -77,8 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				$stmt->execute([$nama, $email, password_hash($password, PASSWORD_DEFAULT), $role, $no_wa]);
 				$user_id = $stmt->fetchColumn();
 
-				$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, no_wa, prodi, jurusan, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-				$stmt->execute([$user_id, $nip, $no_wa, $prodi, $prodi, $bidang_kepakaran, $pengalaman, $foto_profil]);
+				$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, jurusan, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?)');
+
+				$stmt->execute([$user_id, $nip, $jurusan, $bidang_kepakaran, $pengalaman, $foto_profil]);
 
 				$pdo->commit();
 				$_SESSION['success'] = 'Dosen berhasil ditambahkan.';
@@ -92,11 +93,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 					unlink($uploaded_path);
 				}
 				$error_message = 'Data dosen gagal disimpan. Pastikan email dan NIP belum digunakan.';
-			}
-			// Sampai di sini berarti ada error (atau bukan POST) -> kembali ke form
-			$_SESSION['error'] = $error_message !== '' ? $error_message : 'Permintaan tidak valid.';
-			header('Location: buat-dosen.php');
-			exit;
+			}			
 		}
 	}
 }
+$_SESSION['error'] = $error_message !== '' ? $error_message : 'Permintaan tidak valid.';
+			header('Location: buat-dosen.php');
+			exit;

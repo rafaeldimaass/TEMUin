@@ -36,6 +36,9 @@ $timTerbentuk = (int) $pdo->query('SELECT COUNT(*) FROM tim_lomba')->fetchColumn
         <h1>Data Tim Lomba</h1>
         <p>Pantau status pembentukan tim, progres rekrutmen anggota, dan detail informasi kompetisi.</p>
     </div>
+     <a class="btn btn-navy" href="../admin/cetak-rekap.php?jenis=tim" onclick="downloadRekap(this.href); return false;">
+        <i class="fas fa-file-pdf"></i> Cetak Rekapitulasi Tim
+    </a>
 </div>
 
 <section class="admin-content">

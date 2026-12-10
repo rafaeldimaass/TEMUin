@@ -1,0 +1,9 @@
+# User uploaded files
+/assets/uploads/poster/*
+/assets/uploads/profile/*
+/assets/uploads/tim/*
+
+# Keep upload directories
+!/assets/uploads/poster/.gitkeep
+!/assets/uploads/profile/.gitkeep
+!/assets/uploads/tim/.gitkeep

@@ -8,7 +8,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 
 require_once '../includes/koneksi.php';
 
-$prodi_options = [
+$jurusan_options = [
 	'Teknologi Informasi',
 	'Teknik Elektro',
 	'Teknik Mesin',
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	$password = $_POST['password'] ?? ''; // opsional, kosong = tidak diganti
 	$nip = trim($_POST['nip'] ?? '');
 	$no_wa = trim($_POST['no_wa'] ?? '');
-	$prodi = trim($_POST['prodi'] ?? '');
+	$jurusan = trim($_POST['jurusan'] ?? '');
 	$bidang_kepakaran = trim($_POST['bidang_kepakaran'] ?? '');
 	$pengalaman = trim($_POST['pengalaman'] ?? '');
 	$foto_profil = $lama['foto_profil'] ?? null; // default: tetap pakai foto lama
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 	if (!$lama) {
 		$error_message = 'Data dosen tidak ditemukan.';
-	} elseif ($nama === '' || $email === '' || $nip === '' || $no_wa === '' || $prodi === '' || $bidang_kepakaran === '' || $pengalaman === '') {
+	} elseif ($nama === '' || $email === '' || $nip === '' || $no_wa === '' || $jurusan === '' || $bidang_kepakaran === '' || $pengalaman === '') {
 		$error_message = 'Semua field wajib diisi (kecuali password).';
 	} elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 		$error_message = 'Format email tidak valid.';
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$error_message = 'Email sudah dipakai akun lain.';
 	} elseif ($password !== '' && strlen($password) < 8) {
 		$error_message = 'Password baru minimal 8 karakter.';
-	} elseif (!in_array($prodi, $prodi_options, true)) {
+	} elseif (!in_array($jurusan, $jurusan_options, true)) {
 		$error_message = 'Program studi yang dipilih tidak valid.';
 	} elseif (isset($_FILES['foto_profil']) && $_FILES['foto_profil']['error'] !== UPLOAD_ERR_NO_FILE && $_FILES['foto_profil']['error'] !== UPLOAD_ERR_OK) {
 		$error_message = 'Foto gagal diunggah.';
@@ -95,12 +95,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				}
 
 				if ($lama['profil_id']) {
-					$stmt = $pdo->prepare('UPDATE profil_dosen SET nip = ?, prodi = ?, bidang_kepakaran = ?, pengalaman = ?, foto_profil = ? WHERE user_id = ?');
-					$stmt->execute([$nip, $prodi, $bidang_kepakaran, $pengalaman, $foto_profil, $id]);
+					$stmt = $pdo->prepare('UPDATE profil_dosen SET nip = ?, jurusan = ?, bidang_kepakaran = ?, pengalaman = ?, foto_profil = ? WHERE user_id = ?');
+					$stmt->execute([$nip, $jurusan, $bidang_kepakaran, $pengalaman, $foto_profil, $id]);
 				} else {
 					// Dosen yang belum punya baris profil -> buatkan
-					$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, prodi, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?, ?)');
-					$stmt->execute([$id, $nip, $prodi, $bidang_kepakaran, $pengalaman, $foto_profil]);
+					$stmt = $pdo->prepare('INSERT INTO profil_dosen (user_id, nip, jurusan, bidang_kepakaran, pengalaman, foto_profil) VALUES (?, ?, ?, ?, ?, ?)');
+					$stmt->execute([$id, $nip, $jurusan, $bidang_kepakaran, $pengalaman, $foto_profil]);
 				}
 
 				$pdo->commit();

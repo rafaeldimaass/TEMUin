@@ -9,7 +9,8 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
 require_once '../includes/koneksi.php';
 
 $page_title = 'Tambah Pengguna | TEMUin';
-$error_message = '';
+$error_message = $_SESSION['error'] ?? '';
+unset($_SESSION['error']);
 $role_options = [
 	'mahasiswa' => 'Mahasiswa',
 	'dosen'     => 'Dosen',
@@ -39,7 +40,7 @@ require_once '../includes/sidebar.php';
 
 <section class="block">
 	<div class="form-tim-wrapper">
-		<form action="proses-buat-pengguna.php" method="POST" class="tim-form">
+		<form action="proses-buat-user.php" method="POST" class="tim-form">
 			<div class="tim-container">
 				<div class="tim-form-grid">
 					<div class="tim-form-column">
@@ -78,7 +79,7 @@ require_once '../includes/sidebar.php';
 
 						<div class="tim-input-group">
 							<label for="password">Password Akun</label>
-							<input type="password" id="password" name="password" minlength="6" autocomplete="new-password" placeholder="Masukkan password akun" required>
+							<input type="password" id="password" name="password" minlength="8" autocomplete="new-password" placeholder="Masukkan password akun" required>
 							<small class="tim-hint">Password awal untuk login ke akun pengguna.</small>
 						</div>
 					</div>

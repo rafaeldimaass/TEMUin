@@ -2,9 +2,9 @@
  <?php
 $host = "localhost";
 $port = "5432";
-$db   = "temuin_db";
+$db   = "ISI DB SENDIRI";
 $user = "postgres";
-$pass = ""; 
+$pass = "ISI PASSWORD SENDIRI"; 
 date_default_timezone_set('Asia/Jakarta');
 
 

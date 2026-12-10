@@ -54,9 +54,6 @@ try {
 }
 
 ?>
-<link rel="stylesheet" href="../assets/css/global.css">
-<link rel="stylesheet" href="../assets/css/components.css">
-<link rel="stylesheet" href="../assets/css/pages/dashboard.css">
 
 <!-- ======================= HERO SECTION ======================= -->
 <section class="hero" aria-labelledby="judul-hero">

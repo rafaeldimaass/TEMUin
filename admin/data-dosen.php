@@ -27,7 +27,7 @@ if (!empty($search)) {
     $params[] = "%$search%";
 }
 
-// Filter prodi
+// Filter jurusan
 if (!empty($jurusan_filter)) {
     $query .= " AND pd.jurusan = ?";
     $params[] = $jurusan_filter;
@@ -62,9 +62,14 @@ try {
         <h1>Data Dosen</h1>
         <p>Kelola data dosen pembimbing dan penasihat akademik di sistem.</p>
     </div>
-    <a class="btn btn-navy" href="buat-dosen.php">
-        <i class="fas fa-plus"></i> Tambah Dosen Baru
-    </a>
+      <div style="display:flex; gap:8px;">
+        <a class="btn btn-navy" href="buat-dosen.php">
+            <i class="fas fa-plus"></i> Tambah Dosen Baru
+        </a>
+        <a class="btn btn-navy" href="cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'dosen'], array_intersect_key($_GET, array_flip(['search', 'jurusan'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;">
+            <i class="fas fa-file-pdf"></i> Cetak Rekapitulasi
+        </a>
+    </div>
 </div>
 
 <section class="admin-content-section">
@@ -138,7 +143,7 @@ try {
                         <td><?= htmlspecialchars($data_dosen['bidang_kepakaran']) ?></td>
                         <td><?= htmlspecialchars($data_dosen['pengalaman']) ?></td>
                         <td>
-                            <span class="badge badge-nasional"><?= htmlspecialchars($data_dosen['prodi']) ?></span>
+                            <span class="badge badge-nasional"><?= htmlspecialchars($data_dosen['jurusan']) ?></span>
                         </td>
                         <td><?= htmlspecialchars($data_dosen['no_wa']) ?></td>
                         <td><?= htmlspecialchars($data_dosen['email']) ?></td>

@@ -15,11 +15,19 @@ require_once '../includes/sidebar.php';
 $namaAdmin = $_SESSION['nama'] ?? 'Admin';
 
 $stmtTim = $pdo->query(
-  'SELECT t.nama_tim, t.nama_lomba, t.kategori, t.status_tim, u.nama AS nama_ketua
+  'SELECT
+      t.id,
+      t.nama_tim,
+      t.nama_lomba,
+      t.kategori,
+      t.status_tim,
+      t.lomba_id,
+      u.nama AS nama_ketua
    FROM tim_lomba AS t
    JOIN users AS u ON u.id = t.ketua_id
    ORDER BY t.nama_tim'
 );
+
 $daftarTim = $stmtTim->fetchAll(PDO::FETCH_ASSOC);
 
 $stmtLomba = $pdo->query(
@@ -74,14 +82,14 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
     <h2>Overview Sistem</h2>
     <div class="admin-actions">
       <!-- Tombol untuk menuju menu laporan[cite: 4] -->
-      <a href="cetak-laporan.php" class="btn btn-navy">
+      <!-- <a href="cetak-laporan.php" class="btn btn-navy">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
           <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2"></path>
           <polyline points="17 9 12 14 7 9"></polyline>
           <path d="M12 14V4"></path>
         </svg>
         Cetak Rekapitulasi
-      </a>
+      </a> -->
     </div>
   </div>
 
@@ -110,7 +118,6 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
       <h3 style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">Menunggu Moderasi</h3>
       <div style="display: flex; align-items: center; justify-content: space-between;">
         <span style="font-size: 2rem; font-weight: 700; color: #ef4444;"><?= $jumlahMenunggu ?></span>
-        <a href="moderasi.php" style="font-size: 0.85rem; color: #2563eb; text-decoration: none; font-weight: 500;">Tinjau Sekarang &rarr;</a>
       </div>
     </div>
 
@@ -159,12 +166,20 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
               <td><span class="badge badge-green"><?= htmlspecialchars($tim['status_tim'] ?? '', ENT_QUOTES, 'UTF-8') ?></span></td>
               <td>
                 <div class="action-buttons">
-                  <a href="#" class="btn-action btn-navy">
+                  <a href="detail-tim.php?id=<?= urlencode($tim['id']) ?>"
+                    class="btn-action btn-navy">
                     <i class="fas fa-eye"></i> Lihat
                   </a>
-                  <a href="#" class="btn-action btn-delete" onclick="return confirm('Apakah Anda yakin ingin menghapus data tim ini?');">
-                    <i class="fas fa-trash"></i> Hapus
-                  </a>
+                  <form action="hapus-tim.php" method="POST"
+                      onsubmit="return confirm('Yakin ingin menghapus tim ini? Seluruh data anggota, lamaran, dan pengajuan bimbingan terkait juga akan dihapus.');"
+                      style="display: inline;">
+
+                    <input type="hidden" name="id" value="<?= (int)$tim['id'] ?>">
+
+                    <button type="submit" class="btn-action btn-delete">
+                        <i class="fas fa-trash"></i> Hapus
+                    </button>
+                  </form>
                 </div>
               </td>
             </tr>
@@ -218,7 +233,7 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
                 </div>
               </td>
 
-              <td><span class="badge badge-blue"><?= htmlspecialchars($tim['kategori'] ?? '', ENT_QUOTES, 'UTF-8') ?></span></td>
+              <td><span class="badge badge-blue"><?= htmlspecialchars($lomba['kategori'] ?? '', ENT_QUOTES, 'UTF-8') ?></span></td>
               <td>
                 <?php if (!empty($lomba['link_detail'])): ?>
                   <a href="<?= htmlspecialchars($lomba['link_detail'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">Buka link</a>
