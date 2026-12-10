@@ -81,7 +81,7 @@ try {
             $deskripsi         = trim($_POST['deskripsi-tim'] ?? '');
             $skills_dibutuhkan = trim($_POST['skills_dibutuhkan'] ?? '');
             $nama_tim          = trim($_POST['nama-tim'] ?? '');
-            $jumlah_anggota    = (int) ($_POST['jumlah-anggota'] ?? 0);
+            $jumlah_anggota    = (int) ($_POST['jumlah_anggota'] ?? 0);
             $tanggal_penutupan = trim($_POST['tanggal-penutupan'] ?? '');
             $status_tim        = 'open';
 
@@ -170,7 +170,8 @@ try {
             $lomba_id    = (int) ($_POST['lomba_id'] ?? 0);
             $halamanEdit = "edit-tim.php?id=$id";
 
-            $stmt = $pdo->prepare('SELECT id, ketua_id, gambar FROM tim_lomba WHERE id = ?');
+            // BUG DIPERBAIKI: ambil juga status_tim lama agar status lama bisa dipakai untuk logika kuota.
+            $stmt = $pdo->prepare('SELECT id, ketua_id, gambar, status_tim FROM tim_lomba WHERE id = ?');
             $stmt->execute([$id]);
             $timLama = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -185,10 +186,31 @@ try {
             $kategori          = trim($_POST['kategori'] ?? '');
             $deskripsi         = trim($_POST['deskripsi-tim'] ?? '');
             $skills_dibutuhkan = trim($_POST['skills_dibutuhkan'] ?? '');
-            $jumlah_anggota    = (int) ($_POST['jumlah-anggota'] ?? 0);
+            $jumlah_anggota    = (int) ($_POST['jumlah_anggota'] ?? 0);
             $tanggal_penutupan = trim($_POST['tanggal-penutupan'] ?? '');
             $status_tim        = trim($_POST['status_tim'] ?? 'open');
             $statusValid       = $isAdmin ? ['open', 'closed', 'banned'] : ['open', 'closed'];
+
+            // Hitung anggota yang sudah berstatus diterima saat ini.
+            // BUG: $jumlah_anggota sebelumnya dipakai sebelum dideklarasikan, sehingga variabel tidak terdefinisi.
+            $stmtCount = $pdo->prepare("SELECT COUNT(*) FROM lamaran_anggota WHERE tim_id = ? AND LOWER(status) = 'diterima'");
+            $stmtCount->execute([$id]);
+            $sudahDiterima = (int) $stmtCount->fetchColumn();
+
+            if ($jumlah_anggota < $sudahDiterima) {
+                $_SESSION['error'] = "Jumlah anggota dibutuhkan minimal $sudahDiterima (sesuai anggota yang sudah diterima).";
+                header("Location: $halamanEdit");
+                exit;
+            }
+
+            // Kuota penuh tetap ditutup, slot kosong otomatis dibuka, kecuali status admin adalah banned.
+            if ($status_tim !== 'banned') {
+                if ($sudahDiterima >= $jumlah_anggota) {
+                    $status_tim = 'closed';
+                } elseif ($sudahDiterima < $jumlah_anggota && ($timLama['status_tim'] ?? '') === 'closed') {
+                    $status_tim = 'open';
+                }
+            }
 
             if ($nama_lomba === '' || $nama_tim === '' || $jumlah_anggota < 1 || $tanggal_penutupan === '') {
                 $_SESSION['error'] = 'Semua field wajib harus diisi!';
@@ -256,6 +278,19 @@ try {
             $today = date('Y-m-d');
 
             if ($aksi === 'buka') {
+                $stmtCount = $pdo->prepare("SELECT COUNT(*) FROM lamaran_anggota WHERE tim_id = ? AND LOWER(status) = 'diterima'");
+    $stmtCount->execute([$id]);
+    $sudahDiterima = (int) $stmtCount->fetchColumn();
+
+    $stmtKuota = $pdo->prepare("SELECT jumlah_anggota FROM tim_lomba WHERE id = ?");
+    $stmtKuota->execute([$id]);
+    $kuotaSaatIni = (int) $stmtKuota->fetchColumn();
+
+    if ($sudahDiterima >= $kuotaSaatIni) {
+        $_SESSION['error'] = "Kuota tim sudah penuh ($sudahDiterima/$kuotaSaatIni). Tambah jumlah anggota di menu Edit Info Tim untuk membuka kembali lowongan.";
+        header("Location: $halamanKembali");
+        exit;
+    }
                 $statusBaru  = 'open';
                 $tanggalBaru = (!empty($tim['tanggal_penutupan']) && $tim['tanggal_penutupan'] >= $today)
                     ? $tim['tanggal_penutupan']

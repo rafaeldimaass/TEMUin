@@ -7,8 +7,9 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'mahasiswa') {
 }
 
 require_once __DIR__ . '/../includes/koneksi.php';
-$page_title = "Buat Tim | TEMUIN";
+$page_title = "Kelola Tim | TEMUIN";
 require_once __DIR__ . '/../includes/header.php';
+require_once '../includes/flash.php';
 
 $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
 $ketua_id = $_SESSION['user_id'];
@@ -62,8 +63,8 @@ $isClosed = ($timData && strtolower((string) $timData['status_tim']) === 'closed
       <!-- Badge Status -->
       <div class="badge-group">
         <span class="badge badge-blue">Ketua Tim</span>
-        <span class="badge badge-green"><?= strtoupper($timData['status_tim']) ?></span>
-      </div>
+<span class="badge <?= $isClosed ? 'badge-red' : 'badge-green' ?>"><?= strtoupper($timData['status_tim']) ?></span>      
+</div>
 
       <!-- Judul & Deskripsi -->
       <h2 class="team-title"><?= htmlspecialchars($timData['nama_tim']) ?></h2>
@@ -88,8 +89,11 @@ $isClosed = ($timData && strtolower((string) $timData['status_tim']) === 'closed
     <!-- Header Card -->
     <div class="table-card-header">
       <h3 class="table-card-title">Daftar Pelamar</h3>
-      <span class="table-card-count">Menunggu Tinjauan: <?= count($pelamar_list) ?> Orang</span>
-    </div>
+<?php
+$jumlahPending = count(array_filter($pelamar_list, fn($p) => strtolower($p['status']) === 'pending'));
+?>
+<span class="table-card-count">Menunggu Tinjauan: <?= $jumlahPending ?> Orang</span>
+</div>
 
     <div class="table-responsive">
       <table class="table-admin">
