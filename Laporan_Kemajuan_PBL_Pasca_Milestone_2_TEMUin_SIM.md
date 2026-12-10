@@ -15,7 +15,7 @@ Repositori: [github.com/rafaeldimaass/TEMUin](https://github.com/rafaeldimaass/T
 |---|---|---|---|
 | 1 | Syahrur Ramadhan | 254107020008 | Project Manager & QA |
 | 2 | Camelia Azzahra | 264107023014 | Frontend Developer |
-| 3 | Raffael Dimas Cahyo Laksono | 254107020051 | Backend & Database Developer |
+| 3 | Rafael Dimas Cahyo Laksono | 254107020051 | Backend Developer |
 | 4 | Nurfakiyah Ramadhani | 254107020229 | UI/UX Designer & Documentation |
 
 PROGRAM STUDI D-IV TEKNIK INFORMATIKA · JURUSAN TEKNOLOGI INFORMASI
