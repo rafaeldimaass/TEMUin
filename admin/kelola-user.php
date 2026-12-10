@@ -76,11 +76,11 @@ unset($_SESSION['success'], $_SESSION['error']);
     <h1>Data Pengguna</h1>
     <p>Kelola data pengguna TEMUin</p>
   </div>
-   <div style="display:flex; gap:8px;">
-    <a class="btn btn-navy" href="buat-user.php">
+   <div style="display:flex; gap:8px; align-items:center;">
+    <a class="btn btn-navy" href="buat-user.php" style="padding:8px 12px; font-size:13px;">
       <i class="fas fa-plus"></i> Tambah User Baru
     </a>
-    <a class="btn btn-navy" href="cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'pengguna'], array_intersect_key($_GET, array_flip(['search', 'role'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;">
+    <a class="btn btn-navy" href="cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'pengguna'], array_intersect_key($_GET, array_flip(['search', 'role'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;" style="padding:8px 12px; font-size:13px;">
       <i class="fas fa-file-pdf"></i> Cetak Rekapitulasi
     </a>
   </div>
@@ -139,9 +139,10 @@ unset($_SESSION['success'], $_SESSION['error']);
                 <td colspan="6" class="text-center" style="padding: 20px;">Belum ada data pengguna.</td>
               </tr>
             <?php else: ?>
+              <?php $nomor = 1; ?>
               <?php foreach ($User as $user): ?>
                 <tr>
-                  <td><?= htmlspecialchars((string) ($user['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                  <td><?= $nomor++; ?></td>
                   <td class="role-cell">
                     <div class="profile-cell">
                       <?php if (!empty($user['foto_profil'])): ?>

@@ -44,7 +44,7 @@ $tim_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
   </div>
   <div class="btn-management-tim">
     <?php if (isset($_SESSION['role']) && $_SESSION['role'] !== 'dosen'): ?>
-      <a class="btn btn-navy" href="../tim/kelola-tim.php">Kelola Tim saya</a>
+      <a class="btn btn-navy" href="../tim/kelola-tim.php" style="font-size:13.5px">Kelola Tim saya</a>
     <?php endif; ?>
   </div>
 </div>

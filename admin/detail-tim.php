@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -8,6 +7,14 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
 }
 
 require_once '../includes/koneksi.php';
+
+if (isset($_GET['id'])) {
+  $idTim = (int) $_GET['id'];
+
+  // Tandai tim sudah ditinjau agar hilang dari daftar Aktivitas Terbaru
+  $stmtTinjau = $pdo->prepare('UPDATE tim_lomba SET sudah_ditinjau = TRUE WHERE id = :id');
+  $stmtTinjau->execute(['id' => $idTim]);
+}
 
 $idTim = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
@@ -109,7 +116,7 @@ require_once '../includes/sidebar.php';
         padding: 25px;
         border-radius: 12px;
         margin-bottom: 22px;
-        box-shadow: 0 2px 10px rgba(0,0,0,.04);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
     }
 
     .detail-card h2 {
@@ -418,6 +425,11 @@ require_once '../includes/sidebar.php';
             Info lomba belum ada di sistem temuin, segera publikasi lomba agar pengguna sistem temuin bisa melihat dan mengikuti lombanya juga!
             abaikan jika info lomba sudah dibuat
         </div>
+
+        <a href="../lomba/kelola-lomba.php" class="btn btn-navy" style="display: flex; width: fit-content; padding: 8px 12px; margin: 12px auto; justify-content: center;">
+            <i class="fas fa-plus"></i>
+            Buat Info Lomba
+        </a>
 
     <?php endif; ?>
 </div>

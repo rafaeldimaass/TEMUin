@@ -25,6 +25,7 @@ $stmtTim = $pdo->query(
       u.nama AS nama_ketua
    FROM tim_lomba AS t
    JOIN users AS u ON u.id = t.ketua_id
+   WHERE t.sudah_ditinjau = FALSE
    ORDER BY t.nama_tim'
 );
 
@@ -46,9 +47,8 @@ $totalTim = (int) $pdo->query('SELECT COUNT(*) FROM tim_lomba')->fetchColumn();
 $totalLomba = (int) $pdo->query('SELECT COUNT(*) FROM info_lomba')->fetchColumn();
 
 $stmtMenunggu = $pdo->prepare(
-  'SELECT COUNT(*) FROM tim_lomba WHERE status_tim = :status'
+  'SELECT COUNT(*) FROM tim_lomba WHERE sudah_ditinjau = FALSE'
 );
-$stmtMenunggu->execute(['status' => 'Menunggu Tinjauan']);
 $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
 
 ?>
@@ -153,7 +153,7 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
                 </div>
               </td>
               <td>
-              <div class="applicant-name">
+                <div class="applicant-name">
                   <p><?= htmlspecialchars($tim['nama_tim'] ?? '', ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
               </td>
@@ -171,13 +171,13 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
                     <i class="fas fa-eye"></i> Lihat
                   </a>
                   <form action="hapus-tim.php" method="POST"
-                      onsubmit="return confirm('Yakin ingin menghapus tim ini? Seluruh data anggota, lamaran, dan pengajuan bimbingan terkait juga akan dihapus.');"
-                      style="display: inline;">
+                    onsubmit="return confirm('Yakin ingin menghapus tim ini? Seluruh data anggota, lamaran, dan pengajuan bimbingan terkait juga akan dihapus.');"
+                    style="display: inline;">
 
                     <input type="hidden" name="id" value="<?= (int)$tim['id'] ?>">
 
-                    <button type="submit" class="btn-action btn-delete">
-                        <i class="fas fa-trash"></i> Hapus
+                    <button type="submit" class="btn-action btn-delete" style="border: none;">
+                      <i class="fas fa-trash"></i> Hapus
                     </button>
                   </form>
                 </div>

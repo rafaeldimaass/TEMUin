@@ -56,11 +56,11 @@ try {
         <h1>Monitoring Data Mahasiswa</h1>
         <p>Monitoring dan kelola data mahasiswa</p>
     </div>
-     <div style="display:flex; gap:8px;">
-        <a class="btn btn-navy" href="buat-mahasiswa.php">
+     <div style="display:flex; gap:8px; align-items:center;">
+        <a class="btn btn-navy" href="buat-mahasiswa.php" style="padding:8px 12px; font-size:13px;">
             <i class="fas fa-plus"></i> Tambah Data Mahasiswa
         </a>
-        <a class="btn btn-navy" href="cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'mahasiswa'], array_intersect_key($_GET, array_flip(['search', 'jurusan'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;">
+        <a class="btn btn-navy" href="cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'mahasiswa'], array_intersect_key($_GET, array_flip(['search', 'jurusan'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;" style="padding:8px 12px; font-size:13px;">
             <i class="fas fa-file-pdf"></i> Cetak Rekapitulasi
         </a>
     </div>
@@ -120,9 +120,10 @@ try {
                             <td colspan="7" class="text-center" style="padding: 10px;">Belum ada data mahasiswa yang tersedia.</td>
                         </tr>
                     <?php else: ?>
+                        <?php $nomor = 1; ?>
                         <?php foreach ($list_mahasiswa as $data_mahasiswa): ?>
                             <tr>
-                                <td><?= htmlspecialchars($data_mahasiswa['id']) ?></td>
+                                <td><?= $nomor++; ?></td>
 
                                 <td>
                                     <?php if (!empty($data_mahasiswa['foto_profil'])): ?>

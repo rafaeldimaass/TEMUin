@@ -84,7 +84,7 @@ if (isset($_FILES['poster']) && $_FILES['poster']['error'] !== UPLOAD_ERR_NO_FIL
         exit;
     }
 
-    $uploadFileDir = '../assets/uploads/poster/';
+    $uploadFileDir = __DIR__ . '/../assets/uploads/poster/';
     if (!is_dir($uploadFileDir)) {
         mkdir($uploadFileDir, 0755, true);
     }

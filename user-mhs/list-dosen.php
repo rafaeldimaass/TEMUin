@@ -42,13 +42,14 @@ $dosen_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <link rel="stylesheet" href="../assets/css/pages/tim.css">
 <link rel="stylesheet" href="../assets/css/global.css">
 
-  <div class="page-head">
-    <div>
+
+<section class="block" aria-labelledby="judul-dosen">
+    <div class="page-head">
+    <div id="judul-dosen">
         <h1>Profile Dosen Pembimbing</h1>
         <p>Temukan dosen sesuai dengan bidang lombamu yaa!</p>
     </div>
     </div>
-<section class="block" aria-labelledby="judul-dosen">
     <div class="toolbar">
         <form action="" method="GET">
             <!-- Input Pencarian -->
@@ -61,7 +62,7 @@ $dosen_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </label>
 
             <!-- Tombol Cari -->
-            <button class="btn btn-navy toolbar-btn" type="submit">Terapkan</button>
+            <button class="btn btn-navy toolbar-btn" type="submit">Cari</button>
         </form>
     </div>
 

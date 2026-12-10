@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$error_message = 'Foto gagal diunggah.';
 	} else {
 		$uploaded_path = null;
-		$upload_dir = '../assets/uploads/profile';
+		$upload_dir = __DIR__ . '/../assets/uploads/profile';
 		if (isset($_FILES['foto_profil']) && $_FILES['foto_profil']['error'] === UPLOAD_ERR_OK) {
 			$file = $_FILES['foto_profil'];
 			$finfo = new finfo(FILEINFO_MIME_TYPE);

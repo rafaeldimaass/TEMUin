@@ -42,10 +42,11 @@ $isClosed = ($timData && strtolower((string) $timData['status_tim']) === 'closed
     <h1>Kelola Temuin Tim Saya</h1>
     <p>Silakan accept atau reject calon anggota tim berdasarkan seleksi portofolio</p>
   </div>
+  <div class="btn-management-tim">
+  <a class="btn btn-navy" href="../tim/list-tim.php" style="font-size:13.5px">&larr; Kembali</a>
 </div>
-<div class="btn-management-tim">
-  <a class="btn btn-navy" href="../tim/list-tim.php">List Tim</a>
 </div>
+
 
 <?php if (!$timData): ?>
   <div class="team-header-card" style="text-align:center; margin-top: 100px;margin-bottom: 110px;">

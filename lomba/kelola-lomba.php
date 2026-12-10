@@ -57,11 +57,11 @@ try {
         <h1>Data Kompetisi</h1>
         <p>Kelola data kompetisi yang tersedia di sistem.</p>
     </div>
-    <div class="btn-create">
-        <a class="btn btn-navy" href="../lomba/buat-lomba.php">
+    <div style="display:flex; gap:8px; align-items:center;">
+        <a class="btn btn-navy" href="../lomba/buat-lomba.php" style="padding:8px 12px; font-size:13px;">
             <i class="fas fa-plus"></i>info lomba</a>
         </a>    
-         <a class="btn btn-navy" href="../admin/cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'lomba'], array_intersect_key($_GET, array_flip(['q'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;">
+         <a class="btn btn-navy" href="../admin/cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'lomba'], array_intersect_key($_GET, array_flip(['q'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;" style="padding:8px 12px; font-size:13px;">
           <i class="fas fa-file-pdf"></i> Cetak Rekapitulasi
         </a>
     </div>
@@ -108,9 +108,10 @@ try {
                             <td colspan="7" class="text-center" style="padding: 20px;">Belum ada data info lomba yang tersedia.</td>
                         </tr>
                     <?php else: ?>
+                        <?php $nomor = 1; ?>
                         <?php foreach ($info_lomba as $data_lomba): ?>
                             <tr>
-                                <td><?= htmlspecialchars($data_lomba['id']) ?></td>
+                                <td><?= $nomor++ ?></td>
                                 <td><?= htmlspecialchars($data_lomba['judul']) ?></td>
                                 <td><?= htmlspecialchars($data_lomba['kategori']) ?></td>
                                 <td>
