@@ -22,6 +22,7 @@ class TemuinPdfReport
     {
         $this->content .= '<header class="report-header">'
             . '<div class="brand">TEMU<span>in</span></div>'
+            . '<p class="brand-tagline">Sistem Pencarian Info Lomba, Dospem, dan Teman Lomba</p>'
             . '<h1>' . htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h1>'
             . '<p>' . htmlspecialchars($subtitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>'
             . '</header>';
@@ -78,8 +79,9 @@ class TemuinPdfReport
             body{padding:0}
             .report{width:100%;padding:12mm 10mm;background:#fff}
             .report-header{padding-bottom:7mm;margin-bottom:7mm;border-bottom:2px solid #1e293b}
-            .brand{font-size:21pt;font-weight:700;letter-spacing:-.6px;color:#14213d;margin-bottom:4mm}
-            .brand span{color:#2563eb}
+            .brand{font-size:21pt;font-weight:700;letter-spacing:-.6px;color:#14213d;margin:0}
+            .brand span{color:#f97316}
+            .brand-tagline{font-size:8pt;font-weight:400;color:#64748b;margin:0 0 4mm;line-height:1.4}
             h1{font-size:17pt;line-height:1.25;font-weight:700;margin:0 0 3mm;color:#14213d}
             .report-header p{font-size:9.5pt;color:#64748b;margin:0;line-height:1.5}
             .section-heading{font-size:12pt;font-weight:600;color:#14213d;margin:0 0 4mm}

@@ -49,6 +49,7 @@
 }
 
 .tim-form-grid {
+    align-items: start;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 32px;
@@ -72,6 +73,22 @@
     font-weight: 600;
     color: var(--navy-900);
     margin-bottom: 0;
+}
+
+.tim-input-group > label {
+    display: block;
+    min-height: 20px;
+    margin: 0 0 8px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.tim-input-group > .tim-form-control,
+.tim-input-group > input,
+.tim-input-group > select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
 }
 
 .tim-hint{
@@ -295,7 +312,11 @@
 
 @media (max-width: 768px) {
     .tim-form-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr !important;
+    }
+
+    .tim-form-grid > .tim-input-group {
+        grid-column: 1 / -1;
     }
     
     .tim-header-box {
@@ -368,6 +389,11 @@
   color: #15803d;
 }
 
+.badge-red {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
 /* Tipografi */
 .team-title {
   font-size: 1.875rem;
@@ -437,7 +463,7 @@
   border-color: #f87171;
 }
 
-/* Tampilan Desktop (Responsif) */
+/* Tampilan Desktop */
 @media (min-width: 768px) {
   .team-header-card {
     padding: 2rem;

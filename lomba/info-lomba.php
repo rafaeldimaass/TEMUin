@@ -14,10 +14,36 @@ require_once '../includes/header.php';
 
 $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
 
+$keyword = trim((string) ($_GET['q'] ?? ''));
+
 try {
-    $stmt =$pdo->query("SELECT * FROM info_lomba ORDER BY tanggal_penutupan ASC");
-    $list_lomba =$stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {$list_lomba = [];
+    if ($keyword !== '') {
+        $sql = "
+            SELECT *
+            FROM info_lomba
+            WHERE to_tsvector('indonesian',
+                coalesce(judul, '') || ' ' ||
+                coalesce(deskripsi, '') || ' ' ||
+                coalesce(kategori, '')
+            ) @@ plainto_tsquery('indonesian', :keyword)
+            ORDER BY ts_rank(
+                to_tsvector('indonesian',
+                    coalesce(judul, '') || ' ' ||
+                    coalesce(deskripsi, '') || ' ' ||
+                    coalesce(kategori, '')
+                ),
+                plainto_tsquery('indonesian', :keyword)
+            ) DESC, tanggal_penutupan ASC
+        ";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['keyword' => $keyword]);
+    } else {
+        $stmt = $pdo->query("SELECT * FROM info_lomba ORDER BY tanggal_penutupan ASC");
+    }
+
+    $list_lomba = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $e) {
+    $list_lomba = [];
 }
 ?>
 
@@ -25,11 +51,31 @@ try {
 
 
 <!-- ======================= INFO LOMBA ======================= -->
+  
     <section class="block" aria-labelledby="judul-lomba">
-      <div class="sec-head">
-        <h2 id="judul-lomba">Info lomba</h2>
-      </div>
-      
+      <div class="page-head" style="margin-bottom: 24px;">
+    <div id="judul-lomba">
+        <h1>Info Lomba</h1>
+        <p>Temukan lomba yang sesuai dengan minatmu</p>
+    </div>
+  </div>
+
+    <div class="toolbar">
+      <form action="" method="GET">
+        <label class="field-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input id="q" name="q" type="search" value="<?= htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8') ?>" placeholder="Cari info lomba berdasarkan judul, kategori, atau deskripsi...">
+        </label>
+        <button class="btn btn-navy toolbar-btn" type="submit">Cari</button>
+        <?php if ($keyword !== ''): ?>
+          <a href="info-lomba.php" class="btn btn-ghost">Reset</a>
+        <?php endif; ?>
+      </form>
+    </div>
+
       <div class="grid">
         <?php if (count($list_lomba) > 0): ?>
           <?php foreach ($list_lomba as$lomba):

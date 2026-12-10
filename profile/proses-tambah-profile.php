@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
         if (in_array($fileExtension, $allowedExtensions)) {
             $newFileName = 'profile_' . $user_id . '_' . time() . '.' . $fileExtension;
-            $uploadFileDir = '../assets/uploads/profile/';
+            $uploadFileDir = __DIR__ . '/../assets/uploads/profile/';
 
             // Buat folder jika belum ada
             if (!is_dir($uploadFileDir)) {

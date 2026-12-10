@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			if ($file['size'] > 2 * 1024 * 1024 || !isset($allowed_types[$mime])) {
 				$error_message = 'Foto harus JPG, PNG, atau WEBP dengan ukuran maksimal 2 MB.';
 			} else {
-				$upload_dir = '../assets/uploads/profile';
+				$upload_dir = __DIR__ . '/../assets/uploads/profile';
 				if (!is_dir($upload_dir) && !mkdir($upload_dir, 0755, true) && !is_dir($upload_dir)) {
 					$error_message = 'Folder penyimpanan foto tidak dapat dibuat.';
 				} else {

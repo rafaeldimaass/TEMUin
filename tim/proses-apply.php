@@ -25,9 +25,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Cek apakah mahasiswa sudah pernah melamar ke tim ini sebelumnya
         $stmt_cek = $pdo->prepare("SELECT id FROM lamaran_anggota WHERE tim_id = ? AND kandidat_id = ?");
         $stmt_cek->execute([$tim_id, $kandidat_id]);
-        
+
         if ($stmt_cek->rowCount() > 0) {
             header("Location: apply-tim.php?id=$tim_id&error=sudahmelamar");
+            exit;
+        }
+
+        // Pastikan tim masih menerima lamaran sebelum melanjutkan.
+        $stmt_tim = $pdo->prepare("SELECT status_tim FROM tim_lomba WHERE id = ?");
+        $stmt_tim->execute([$tim_id]);
+        if ($stmt_tim->fetchColumn() !== 'open') {
+            $_SESSION['flash_message'] = 'Tim sudah ditutup dan tidak menerima lamaran lagi.';
+            $_SESSION['flash_type'] = 'error';
+            header("Location: apply-tim.php?id=$tim_id");
             exit;
         }
 
@@ -35,6 +45,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($_POST['portofolio_manual'])) {
             $stmt_update_user = $pdo->prepare("UPDATE profil_mahasiswa SET portofolio = ? WHERE user_id = ? AND (portofolio IS NULL OR portofolio = '')");
             $stmt_update_user->execute([$portofolio, $kandidat_id]);
+        }
+
+        // Cek apakah tim masih open
+        $stmtTimStatus = $pdo->prepare("SELECT status_tim FROM tim_lomba WHERE id = ?");
+        $stmtTimStatus->execute([$tim_id]);
+        if (strtolower((string)$stmtTimStatus->fetchColumn()) !== 'open') {
+            header("Location: apply-tim.php?id=$tim_id&error=tim_ditutup");
+            exit;
+        }
+
+        // Cek apakah posisi yang dilamar sudah terisi oleh anggota yang diterima
+        $stmtCekPosisi = $pdo->prepare("
+    SELECT COUNT(*) FROM lamaran_anggota 
+    WHERE tim_id = ? AND LOWER(status) = 'diterima' AND TRIM(LOWER(posisi_dilamar)) = TRIM(LOWER(?))
+");
+        $stmtCekPosisi->execute([$tim_id, $posisi_dilamar]);
+        if ((int)$stmtCekPosisi->fetchColumn() > 0) {
+            header("Location: apply-tim.php?id=$tim_id&error=posisi_terisi");
+            exit;
         }
 
 
@@ -52,4 +81,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header("Location: list-tim.php");
     exit;
 }
-?>

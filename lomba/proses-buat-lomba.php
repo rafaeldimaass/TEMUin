@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
         if (in_array($fileExtension, $allowedExtensions)) {
             $newFileName = md5(time() . $fileName) . '.' . $fileExtension;
-            $uploadFileDir = '../assets/uploads/poster/';
+            $uploadFileDir = __DIR__ . '/../assets/uploads/poster/';
 
             if (!is_dir($uploadFileDir)) {
                 mkdir($uploadFileDir, 0755, true);

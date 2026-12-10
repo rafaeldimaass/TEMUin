@@ -62,14 +62,16 @@ try {
         <h1>Data Dosen</h1>
         <p>Kelola data dosen pembimbing dan penasihat akademik di sistem.</p>
     </div>
-      <div style="display:flex; gap:8px;">
-        <a class="btn btn-navy" href="buat-dosen.php">
+
+    <div style="display:flex; gap:8px; align-items:center;">
+        <a class="btn btn-navy" href="buat-dosen.php" style="padding:8px 12px; font-size:13px;">
             <i class="fas fa-plus"></i> Tambah Dosen Baru
         </a>
-        <a class="btn btn-navy" href="cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'dosen'], array_intersect_key($_GET, array_flip(['search', 'jurusan'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;">
+        <a class="btn btn-navy" href="cetak-rekap.php?<?= htmlspecialchars(http_build_query(array_merge(['jenis' => 'dosen'], array_intersect_key($_GET, array_flip(['search', 'jurusan'])))), ENT_QUOTES, 'UTF-8') ?>" onclick="downloadRekap(this.href); return false;" style="padding:8px 12px; font-size:13px;">
             <i class="fas fa-file-pdf"></i> Cetak Rekapitulasi
         </a>
     </div>
+
 </div>
 
 <section class="admin-content-section">
@@ -126,39 +128,39 @@ try {
                             <td colspan="8" class="text-center" style="padding: 20px;">Belum ada data dosen yang tersedia.</td>
                         </tr>
                     <?php else: ?>
-                        <?php foreach ($list_dosen as $data_dosen): ?>
-                            <tr>
-                                <td><?= htmlspecialchars($data_dosen['id']) ?></td>
+                        <?php $nomor=1; ?>
+                            <?php foreach ($list_dosen as $data_dosen): ?>
+                                <tr>
+                                    <td><?= $nomor++; ?></td>
+                                    <td>
+                                        <?php if (!empty($data_dosen['foto_profil'])): ?>
+                                            <?php $foto = "../assets/uploads/profile/" . $data_dosen['foto_profil']; ?>
+                                            <img src="<?= htmlspecialchars($foto) ?>" alt="Foto" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                                        <?php else: ?>
+                                            <div class="avatar avatar-blue"><?= htmlspecialchars(strtoupper(substr($data_dosen['nama'], 0, 2))) ?></div>
+                                        <?php endif; ?>
+                                        <span><?= htmlspecialchars($data_dosen['nama']) ?></span>
+                                    </td>
+                                    <td><?= htmlspecialchars($data_dosen['nip']) ?></td>
+                                    <td><?= htmlspecialchars($data_dosen['bidang_kepakaran']) ?></td>
+                                    <td><?= htmlspecialchars($data_dosen['pengalaman']) ?></td>
+                                    <td>
+                                        <span class="badge badge-nasional"><?= htmlspecialchars($data_dosen['jurusan']) ?></span>
+                                    </td>
+                                    <td><?= htmlspecialchars($data_dosen['no_wa']) ?></td>
+                                    <td><?= htmlspecialchars($data_dosen['email']) ?></td>
 
-                                <td>
-                                    <?php if (!empty($data_dosen['foto_profil'])): ?>
-                                        <?php $foto = "../assets/uploads/profile/" . $data_dosen['foto_profil']; ?>
-                                        <img src="<?= htmlspecialchars($foto) ?>" alt="Foto" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
-                                    <?php else: ?>
-                                        <div class="avatar avatar-blue"><?= htmlspecialchars(strtoupper(substr($data_dosen['nama'], 0, 2))) ?></div>
-                                    <?php endif; ?>
-                                    <span><?= htmlspecialchars($data_dosen['nama']) ?></span>
-                                </td>
-                        <td><?= htmlspecialchars($data_dosen['nip']) ?></td>
-                        <td><?= htmlspecialchars($data_dosen['bidang_kepakaran']) ?></td>
-                        <td><?= htmlspecialchars($data_dosen['pengalaman']) ?></td>
-                        <td>
-                            <span class="badge badge-nasional"><?= htmlspecialchars($data_dosen['jurusan']) ?></span>
-                        </td>
-                        <td><?= htmlspecialchars($data_dosen['no_wa']) ?></td>
-                        <td><?= htmlspecialchars($data_dosen['email']) ?></td>
-                        
-                        <td>
-                            <div class="action-buttons">
-                                <a href="edit-dosen.php?id=<?= urlencode((string)($data_dosen['user_id'] ?? $data_dosen['id'])) ?>" class="btn-action btn-edit">                                    
-                                    <i class="fas fa-edit"></i> Edit
-                                </a>
-                               <a href="hapus-user.php?role=dosen&id=<?= urlencode($data_dosen['user_id']) ?>" class="btn-action btn-delete" onclick="return confirm('Hapus dosen ini? Data bimbingannya juga akan ikut terhapus.');">
-                                    <i class="fas fa-trash"></i> Hapus
-                                </a>
-                    </tr>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="edit-dosen.php?id=<?= urlencode((string)($data_dosen['user_id'] ?? $data_dosen['id'])) ?>" class="btn-action btn-edit">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                            <a href="hapus-user.php?role=dosen&id=<?= urlencode($data_dosen['user_id']) ?>" class="btn-action btn-delete" onclick="return confirm('Hapus dosen ini? Data bimbingannya juga akan ikut terhapus.');">
+                                                <i class="fas fa-trash"></i> Hapus
+                                            </a>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                 </tbody>
             </table>
         </div>
