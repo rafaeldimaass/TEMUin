@@ -81,7 +81,7 @@ try {
             $deskripsi         = trim($_POST['deskripsi-tim'] ?? '');
             $skills_dibutuhkan = trim($_POST['skills_dibutuhkan'] ?? '');
             $nama_tim          = trim($_POST['nama-tim'] ?? '');
-            $jumlah_anggota    = (int) ($_POST['jumlah_anggota'] ?? 0);
+            $jumlah_anggota    = (int) ($_POST['jumlah-anggota'] ?? 0);
             $tanggal_penutupan = trim($_POST['tanggal-penutupan'] ?? '');
             $status_tim        = 'open';
 
@@ -186,7 +186,7 @@ try {
             $kategori          = trim($_POST['kategori'] ?? '');
             $deskripsi         = trim($_POST['deskripsi-tim'] ?? '');
             $skills_dibutuhkan = trim($_POST['skills_dibutuhkan'] ?? '');
-            $jumlah_anggota    = (int) ($_POST['jumlah_anggota'] ?? 0);
+            $jumlah_anggota    = (int) ($_POST['jumlah-anggota'] ?? 0);
             $tanggal_penutupan = trim($_POST['tanggal-penutupan'] ?? '');
             $status_tim        = trim($_POST['status_tim'] ?? 'open');
             $statusValid       = $isAdmin ? ['open', 'closed', 'banned'] : ['open', 'closed'];
