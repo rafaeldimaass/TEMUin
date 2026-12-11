@@ -6,6 +6,9 @@
     "php": ">=8.1",
     "ext-pdo": "*",
     "ext-pdo_pgsql": "*",
-    "ext-pgsql": "*"
+    "ext-pgsql": "*",
+    "ext-mbstring": "*",
+    "ext-fileinfo": "*",
+    "ext-iconv": "*"
   }
 }
