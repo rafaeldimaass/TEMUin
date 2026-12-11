@@ -1,0 +1,11 @@
+{
+  "name": "temuin/temuin",
+  "description": "TEMUin - Sistem pembentukan tim kompetisi mahasiswa JTI Polinema",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*",
+    "ext-pdo_pgsql": "*",
+    "ext-pgsql": "*"
+  }
+}
