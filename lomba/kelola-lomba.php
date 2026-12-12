@@ -115,7 +115,7 @@ try {
                                 <td><?= htmlspecialchars($data_lomba['judul']) ?></td>
                                 <td><?= htmlspecialchars($data_lomba['kategori']) ?></td>
                                 <td>
-                                    <div class="desc-truncate" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-width: 280px; line-height: 1.5;">
+                                    <div class="desc-truncate" style="display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; max-width: 280px; line-height: 1.5;">
                                         <small><?= htmlspecialchars($data_lomba['deskripsi']) ?></small>
                                     </div>
                                     <button type="button"
