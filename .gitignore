@@ -7,3 +7,6 @@
 !/assets/uploads/poster/.gitkeep
 !/assets/uploads/profile/.gitkeep
 !/assets/uploads/tim/.gitkeep
+
+# Local database configuration
+/includes/config.local.php
