@@ -10,3 +10,4 @@
 
 # Local database configuration
 /includes/config.local.php
+.DS_Store
