@@ -290,6 +290,40 @@ if ($isLoggedIn) {
                 width: 100%;
             }
         }
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 14px 16px;
+                gap: 10px;
+            }
+
+            .navbar .brand {
+                font-size: 22px;
+            }
+
+            .text-greeting {
+                gap: 8px;
+            }
+
+            .nav-links .btn {
+                padding: 8px 12px;
+                font-size: 14px;
+                white-space: nowrap;
+            }
+
+            /* "Halo, Nama" disembunyikan supaya tombol muat */
+            .text-greeting {
+                display: none;
+            }
+
+            /* Sekalian: judul hero tidak terlalu besar di HP */
+            .hero-title {
+                font-size: 30px;
+            }
+
+            .hero-buttons {
+                flex-wrap: wrap;
+            }
+        }
     </style>
 </head>
 <body>
@@ -299,7 +333,7 @@ if ($isLoggedIn) {
         <a href="index.php" class="brand">TEMU<span>in</span></a>
         <div class="nav-links">
             <?php if ($isLoggedIn): ?>
-                <span style="font-size: 14px; color: #64748b;">Halo, <strong><?= htmlspecialchars($userName) ?></strong></span>
+                <span class="text-greeting" style="font-size: 14px; color: #64748b;">Halo, <strong><?= htmlspecialchars($userName) ?></strong></span>
                 <a href="<?= $dashboardUrl ?>" class="btn btn-primary">Dashboard</a>
                 <a href="auth/logout.php" class="btn btn-outline" style="color: #2F497C; border-color: #2F497C;">Logout</a>
             <?php else: ?>
