@@ -66,6 +66,7 @@ if ($fotoProfil !== '') {
   <link rel="stylesheet" href="<?php echo $base; ?>assets/css/global.css">
   <link rel="stylesheet" href="<?php echo $base; ?>assets/css/components.css">
   <link rel="stylesheet" href="<?php echo $base; ?>assets/css/pages/dashboard.css">
+  <link rel="stylesheet" href="<?php echo $base; ?>assets/css/responsive.css">
 
   <style>
     /* --- PROFILE DROPDOWN (TEMUin Navy Theme) --- */
@@ -251,7 +252,7 @@ if ($fotoProfil !== '') {
   </style>
 </head>
 
-<body>
+<body class="user-layout">
 
   <!-- ======================= NAVBAR ======================= -->
   <header class="topbar">
@@ -260,7 +261,7 @@ if ($fotoProfil !== '') {
         <img src="<?php echo $base; ?>assets/img/LOGO.png" alt="Logo" style="height: 40px; width: auto; object-fit: contain;">
       </a>
 
-      <nav class="links" aria-label="Menu utama">
+      <nav class="links" id="mainNav" aria-label="Menu utama">
         <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
           <!-- MENU KHUSUS ADMIN -->
           <a href="<?php echo $base; ?>admin/dashboard.php" <?php echo strpos($current_url, 'dashboard.php') !== false ? 'aria-current="page"' : ''; ?>>Beranda</a>
@@ -351,6 +352,10 @@ if ($fotoProfil !== '') {
           <a href="<?php echo $base; ?>auth/login.php">Login</a>
         </div>
       <?php endif; ?>
+       <button class="nav-toggle" id="navToggle" type="button"
+              aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
     </div>
   </header>
 
@@ -380,6 +385,53 @@ if ($fotoProfil !== '') {
           triggerBtn.setAttribute('aria-expanded', 'false');
           triggerBtn.focus();
         }
+      });
+    });
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const navToggle = document.getElementById('navToggle');
+      const topbar = document.querySelector('.topbar');
+      if (!navToggle || !topbar) return;
+
+      const profileBtn = document.getElementById('profileTriggerBtn');
+      const profileCard = document.getElementById('profileDropdownCard');
+
+      function setNav(open) {
+        topbar.classList.toggle('nav-open', open);
+        navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        navToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+        navToggle.querySelector('i').className = open ? 'bi bi-x-lg' : 'bi bi-list';
+      }
+
+      navToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        // Tutup dropdown profil kalau sedang terbuka
+        if (profileCard) profileCard.classList.remove('is-open');
+        if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
+        setNav(!topbar.classList.contains('nav-open'));
+      });
+
+      // Buka dropdown profil → tutup menu
+      if (profileBtn) {
+        profileBtn.addEventListener('click', function () {
+          setNav(false);
+        });
+      }
+
+      // Klik di luar navbar → tutup menu
+      document.addEventListener('click', function (e) {
+        if (!topbar.contains(e.target)) setNav(false);
+      });
+
+      // Tekan Esc → tutup menu
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setNav(false);
+      });
+
+      // Kembali ke ukuran desktop → reset menu
+      window.matchMedia('(min-width: 769px)').addEventListener('change', function (e) {
+        if (e.matches) setNav(false);
       });
     });
   </script>

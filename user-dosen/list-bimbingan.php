@@ -199,7 +199,7 @@ $avatarColors = ['avatar-blue', 'avatar-pink', 'avatar-orange'];
   </div>
 
   <div class="table-responsive">
-    <table class="table-admin">
+    <table class="table-admin table-stack">
       <thead>
         <tr>
           <th>Nama Tim &amp; Ketua</th>
@@ -244,8 +244,8 @@ $avatarColors = ['avatar-blue', 'avatar-pink', 'avatar-orange'];
                   </span>
                 </div>
               </td>
-              <td class="role-cell"><?= htmlspecialchars($namaLomba) ?></td>
-              <td>
+              <td class="role-cell" data-label="Kompetisi"><?= htmlspecialchars($namaLomba) ?></td>
+              <td data-label="Proposal/Dokumen">
                 <?php if ($proposal !== ''): ?>
                   <a href="<?= htmlspecialchars($proposal) ?>" target="_blank" rel="noopener noreferrer" class="btn-link">
                     <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -257,7 +257,7 @@ $avatarColors = ['avatar-blue', 'avatar-pink', 'avatar-orange'];
                   <span style="color: #888; font-size: 0.9em;">Belum ada proposal</span>
                 <?php endif; ?>
               </td>
-              <td>
+              <td data-label="Aksi">
                 <?php if ($status === 'menunggu' || $status === 'pending'): ?>
                   <form method="POST" class="action-cell" style="margin: 0;">
                     <input type="hidden" name="pengajuan_id" value="<?= (int)$item['id'] ?>">

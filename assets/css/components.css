@@ -613,3 +613,37 @@
     height: 48px;
     border-radius: 14px;
 }
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.alert i {
+  flex: none;
+  font-size: 18px;
+}
+
+.alert.alert-success {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #10b981;
+}
+
+.alert.alert-danger {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #ef4444;
+}
+
+/* Beri jarak dari navbar kalau alert ada di paling atas halaman */
+.user-layout main > .alert {
+  margin-top: 24px;
+}

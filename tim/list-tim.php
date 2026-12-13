@@ -37,7 +37,7 @@ $tim_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <link rel="stylesheet" href="../assets/css/global.css">
 <link rel="stylesheet" href="../assets/css/components.css">
 
-<div class="page-head" style="display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem;">
+<div class="page-head">
   <div>
     <h1>Temuin Tim</h1>
     <p>Temukan tim yang cocok dengan minat dan bakatmu, atau kelola timmu sendiri.</p>

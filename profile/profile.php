@@ -119,7 +119,7 @@ try {
     <div class="profile-contact-security-card" style="background: #f8f9fa; border-radius: 12px; padding: 20px; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); grid-column: 1 / -1;">
         <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #253C6D;">Informasi Kontak & Akun</h3>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 15px; margin-bottom: 20px;">
             <div class="info-box">
                 <i class="bi bi-envelope" style="font-size: 1.2rem; color: #F2842F;"></i>
                 <div>

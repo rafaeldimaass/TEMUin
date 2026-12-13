@@ -1,0 +1,231 @@
+.nav-toggle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+
+  /* ---------- NAVBAR ---------- */
+  .user-layout .wrap {
+    padding: 0 16px;
+  }
+
+  .user-layout .topbar .bar {
+    position: relative;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: 64px;
+    padding-top: 0;
+  }
+
+  .user-layout .topbar .actions,
+  .user-layout .topbar .auth-status {
+    margin-left: auto;
+  }
+
+  .user-layout .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--navy-900);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  /* Menu berubah jadi panel dropdown di bawah navbar */
+  .user-layout .topbar .links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    width: auto;
+    margin: 0;
+    padding: 8px 16px 14px;
+    overflow: visible;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 24px rgba(31, 45, 107, 0.08);
+  }
+
+  .user-layout .topbar.nav-open .links {
+    display: flex;
+  }
+
+  .user-layout .topbar .links a {
+    padding: 12px 14px;
+    border-bottom: 0;
+    border-left: 3px solid transparent;
+    border-radius: 8px;
+    white-space: normal;
+  }
+
+  .user-layout .topbar .links a[aria-current="page"] {
+    border-left-color: var(--orange);
+    background: var(--bg);
+  }
+   .user-layout img {
+    max-width: 100%;
+  }
+
+  .user-layout .page-head {
+    margin-top: 20px;
+    align-items: flex-start;
+  }
+
+  .user-layout .page-head h1 {
+    font-size: 22px;
+  }
+
+  .user-layout .page-head p {
+    font-size: 14px;
+  }
+
+  /* Grid kartu: minmax(300px) bikin overflow di HP 320–360px */
+  .user-layout .grid,
+  .user-layout .list-grid,
+  .user-layout .card-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* Hero dashboard */
+  .user-layout .hero {
+    margin-top: 16px;
+    border-radius: 20px;
+    gap: 20px;
+  }
+
+  .user-layout .hero p.lead {
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+
+  .user-layout .search {
+    flex-direction: column;
+  }
+
+  .user-layout .search .btn {
+    width: 100%;
+  }
+
+  .user-layout section.block {
+    margin-top: 32px;
+  }
+
+  .user-layout .sec-head {
+    flex-wrap: wrap;
+  }
+
+  /* Tombol di kartu & form boleh turun ke baris baru */
+  .user-layout .card-actions,
+  .user-layout .action-group {
+    flex-wrap: wrap;
+  }
+
+  /* Tabel: geser ke samping, bukan bikin halaman melebar */
+  .user-layout .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .user-layout .table-card-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 1rem;
+  }
+
+  .user-layout footer {
+    padding: 20px 16px;
+    font-size: 13px;
+  }
+    /* Detail lomba: tombol aksi ditumpuk */
+  .user-layout .lomba-detail-actions {
+    flex-direction: column;
+  }
+  .user-layout .lomba-detail-actions .btn,
+  .user-layout .lomba-detail-actions a {
+    width: 100%;
+  }
+
+  /* Profil & edit profil: tombol ditumpuk */
+  .user-layout .profile-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .user-layout .profile-actions .btn,
+  .user-layout .profile-actions a,
+  .user-layout .profile-actions button {
+    width: 100%;
+  }
+
+  /* Kelola tim / bimbingan: kartu header lebih rapat */
+  .user-layout .team-header-card {
+    padding: 1.25rem;
+  }
+
+  /* Riwayat lamaran: toggle switch turun ke bawah judul */
+  .user-layout .toggle-switch-container {
+    width: 100%;
+  }
+   .user-layout .table-stack {
+    min-width: 0;            /* matikan min-width 800px dari .table-admin */
+  }
+
+  .user-layout .table-stack thead {
+    display: none;
+  }
+
+  .user-layout .table-stack,
+  .user-layout .table-stack tbody,
+  .user-layout .table-stack tr,
+  .user-layout .table-stack td {
+    display: block;
+    width: 100%;
+  }
+
+  .user-layout .table-stack tr {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .user-layout .table-stack tr:last-child {
+    border-bottom: 0;
+  }
+
+  .user-layout .table-stack td {
+    padding: 6px 0;
+    border: 0;
+  }
+
+  /* Label kecil di atas isi tiap baris */
+  .user-layout .table-stack td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* Tombol Terima/Tolak dibuat lebar penuh dan sejajar */
+  .user-layout .table-stack .action-cell {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .user-layout .table-stack .action-cell .btn,
+  .user-layout .table-stack .action-cell .btn-reject {
+    flex: 1;
+    justify-content: center;
+  }
+}
