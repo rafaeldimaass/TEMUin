@@ -1,17 +1,12 @@
+
 <?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
 if (isset($_SESSION['user_id'])) {
     header('Location: ../index.php');
     exit;
-}
-
-if (!isset($base)) {
-    $__jobsheetRoot = dirname(__DIR__);
-    $__scriptDir = dirname($_SERVER['SCRIPT_FILENAME']);
-    $__rel = ltrim(str_replace('\\', '/', substr($__scriptDir, strlen($__jobsheetRoot))), '/');
-    $base = $__rel === '' ? '' : str_repeat('../', substr_count($__rel, '/') + 1);
 }
 
 require_once '../includes/koneksi.php';
@@ -19,24 +14,63 @@ require_once '../includes/koneksi.php';
 $message = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = filter_input(INPUT_POST, 'email', FILTER_SANITIZE_EMAIL);
-    $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
-    $stmt->execute([$email]);
-    if ($stmt->fetch()) {
-        $token   = bin2hex(random_bytes(32));
-        $expires = date('Y-m-d H:i:s', strtotime('+30 minutes'));
 
-        $insert = $pdo->prepare("INSERT INTO password_resets (email, token, expires_at) VALUES (?, ?, ?)");
-        $insert->execute([$email, $token, $expires]);
+    $email = trim($_POST['email'] ?? '');
 
-        $resetLink = "reset_password.php?token=" . urlencode($token);
-        $message = "Link reset password telah dibuat (Simulasi): <br><a href='$resetLink' style='color: orange; text-decoration: underline;'>Klik Di Sini untuk Reset</a>";
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $message = "Format email tidak valid.";
     } else {
-        $message = "Email tidak ditemukan dalam sistem.";
+
+        $stmt = $pdo->prepare(
+            "SELECT id FROM users WHERE email = ? LIMIT 1"
+        );
+        $stmt->execute([$email]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($user) {
+
+            $deleteOld = $pdo->prepare(
+                "DELETE FROM password_resets WHERE email = ?"
+            );
+            $deleteOld->execute([$email]);
+
+            $token = bin2hex(random_bytes(32));
+
+            $expires = date(
+                'Y-m-d H:i:s',
+                strtotime('+30 minutes')
+            );
+
+            $insert = $pdo->prepare(
+                "INSERT INTO password_resets
+                (email, token, expires_at)
+                VALUES (?, ?, ?)"
+            );
+
+            $insert->execute([
+                $email,
+                $token,
+                $expires
+            ]);
+
+            $resetLink = "reset_password.php?token=" .
+                urlencode($token);
+
+            $message =
+                "Link reset password berhasil dibuat (Simulasi): 
+                <br>
+                <a href='" . htmlspecialchars($resetLink, ENT_QUOTES, 'UTF-8') . "'
+                style='color: orange; text-decoration: underline;'>
+                Klik Di Sini untuk Reset
+                </a>";
+
+        } else {
+            $message = "Email tidak ditemukan dalam sistem.";
+        }
     }
 }
-
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 

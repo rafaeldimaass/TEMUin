@@ -1,13 +1,7 @@
+
 <?php
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
-}
-
-if (!isset($base)) {
-    $__jobsheetRoot = dirname(__DIR__);
-    $__scriptDir = dirname($_SERVER['SCRIPT_FILENAME']);
-    $__rel = ltrim(str_replace('\\', '/', substr($__scriptDir, strlen($__jobsheetRoot))), '/');
-    $base = $__rel === '' ? '' : str_repeat('../', substr_count($__rel, '/') + 1);
 }
 
 require_once '../includes/koneksi.php';
@@ -15,34 +9,112 @@ require_once '../includes/koneksi.php';
 $token = $_GET['token'] ?? '';
 $error = '';
 $success = '';
+$resetData = null;
+$tokenValid = false;
 
-$stmt = $pdo->prepare("SELECT * FROM password_resets WHERE token = ? AND expires_at > NOW()");
-$stmt->execute([$token]);
-$resetData = $stmt->fetch(PDO::FETCH_ASSOC);
+if (preg_match('/^[a-f0-9]{64}$/', $token)) {
 
-if (!$resetData) {
-    die("Token tidak valid atau sudah kadaluarsa!");
+    $stmt = $pdo->prepare("
+        SELECT email
+        FROM password_resets
+        WHERE token = ? AND expires_at > NOW()
+        LIMIT 1
+    ");
+
+    $stmt->execute([$token]);
+    $resetData = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    $tokenValid = (bool) $resetData;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $newPassword     = $_POST['password'] ?? '';
+if (!$tokenValid) {
+    $error = "Token tidak valid atau sudah kedaluwarsa!";
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tokenValid) {
+
+    $newPassword = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    if ($newPassword === $confirmPassword) {
-        $hashedPassword = password_hash($newPassword, PASSWORD_BCRYPT);
+    if (strlen($newPassword) < 8) {
+        $error = "Password minimal harus 8 karakter.";
 
-        $update = $pdo->prepare("UPDATE users SET password = ? WHERE email = ?");
-        $update->execute([$hashedPassword, $resetData['email']]);
-
-        $delete = $pdo->prepare("DELETE FROM password_resets WHERE email = ?");
-        $delete->execute([$resetData['email']]);
-
-        $success = "Password berhasil diperbarui! <a href='login.php' style='color: orange;'><u>Login sekarang</u></a>";
-    } else {
+    } elseif ($newPassword !== $confirmPassword) {
         $error = "Konfirmasi password tidak cocok!";
+
+    } else {
+
+        try {
+            $pdo->beginTransaction();
+
+            $stmt = $pdo->prepare("
+                SELECT email
+                FROM password_resets
+                WHERE token = ? AND expires_at > NOW()
+                FOR UPDATE
+            ");
+
+            $stmt->execute([$token]);
+            $validReset = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$validReset) {
+                throw new Exception(
+                    "Token sudah tidak valid atau kedaluwarsa."
+                );
+            }
+
+            $hashedPassword = password_hash(
+                $newPassword,
+                PASSWORD_DEFAULT
+            );
+
+            $update = $pdo->prepare("
+                UPDATE users
+                SET password = ?
+                WHERE email = ?
+            ");
+
+            $update->execute([
+                $hashedPassword,
+                $validReset['email']
+            ]);
+
+            if ($update->rowCount() !== 1) {
+                throw new Exception(
+                    "Gagal memperbarui password pengguna."
+                );
+            }
+
+            $delete = $pdo->prepare("
+                DELETE FROM password_resets
+                WHERE token = ?
+            ");
+
+            $delete->execute([$token]);
+
+            $pdo->commit();
+
+            $tokenValid = false;
+            $resetData = null;
+
+            $success = "Password berhasil diperbarui!";
+
+        } catch (Throwable $e) {
+
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            error_log(
+                "Reset password gagal: " . $e->getMessage()
+            );
+
+            $error = "Gagal memperbarui password. Silakan coba lagi.";
+        }
     }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="id">
 
@@ -59,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
-<body>
+<body class="reset-password-page">
     <div class="container-login">
         <div class="left-section">
             <div class="logo-container">
@@ -123,20 +195,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <p class="alert-success" style="color: white; margin-bottom: 12px;"><?= $success ?></p>
                 <?php endif; ?>
 
-                <?php if (!$success): ?>
+                <?php if (!$success && $tokenValid): ?>
                     <form action="" method="POST">
                         <div class="form-group">
                             <label for="password">Password Baru</label>
                             <div class="input-wrapper">
                                 <i class="fa-solid fa-lock"></i>
-                                <input type="password" id="password" name="password" placeholder="Masukkan password baru" required>
+                                <input type="password" id="password" name="password" placeholder="Masukkan password baru" required minlength="8">
+                                <button type="button" id="togglePassword" class="toggle-password" aria-label="Tampilkan password">
+                                    <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                                </button>
                             </div>
                         </div>
                         <div class="form-group" style="margin-top: 12px;">
                             <label for="confirm_password">Konfirmasi Password</label>
                             <div class="input-wrapper">
                                 <i class="fa-solid fa-lock"></i>
-                                <input type="password" id="confirm_password" name="confirm_password" placeholder="Ulangi password baru" required>
+                                <input type="password" id="confirm_password" name="confirm_password" placeholder="Ulangi password baru" required minlength="8">
+                                <button type="button" id="toggleConfirmPassword" class="toggle-password" aria-label="Tampilkan konfirmasi password">
+                                    <i class="fa-solid fa-eye" id="confirmEyeIcon"></i>
+                                </button>
                             </div>
                         </div>
                         <button type="submit" class="btn-login" style="margin-top: 18px;">Simpan Password</button>
@@ -145,6 +223,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
     </div>
+
+
+    <script>
+        function setupPasswordToggle(inputId, buttonId, iconId) {
+            const input = document.getElementById(inputId);
+            const button = document.getElementById(buttonId);
+            const icon = document.getElementById(iconId);
+
+            button.addEventListener('click', function () {
+                const isPassword = input.type === 'password';
+
+                input.type = isPassword ? 'text' : 'password';
+
+                icon.classList.toggle('fa-eye', !isPassword);
+                icon.classList.toggle('fa-eye-slash', isPassword);
+            });
+        }
+
+        setupPasswordToggle('password', 'togglePassword', 'eyeIcon');
+
+        setupPasswordToggle(
+            'confirm_password',
+            'toggleConfirmPassword',
+            'confirmEyeIcon'
+        );
+    </script>
+
 </body>
 
 </html>

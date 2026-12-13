@@ -18,7 +18,7 @@ $user_id = $_SESSION['user_id'];
 
 try {
     $tabelProfil = $isDosen ? 'profil_dosen' : 'profil_mahasiswa';
-    $stmtProfil = $pdo->prepare("SELECT p.*, u.nama FROM users u LEFT JOIN {$tabelProfil} p ON u.id = p.user_id WHERE u.id = ?");    
+    $stmtProfil = $pdo->prepare("SELECT p.*, u.nama, u.no_wa FROM users u LEFT JOIN {$tabelProfil} p ON u.id = p.user_id WHERE u.id = ?");    
     $stmtProfil->execute([$user_id]);
     $profil = $stmtProfil->fetch(PDO::FETCH_ASSOC) ?: [];
 } catch (PDOException $e) {
