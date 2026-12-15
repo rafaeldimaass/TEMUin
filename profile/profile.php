@@ -141,7 +141,7 @@ try {
         <div style="border-top: 1px solid #dee2e6; padding-top: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <span style="font-size: 0.9rem; color: #6c757d;">Keamanan Akun (Password)</span>
             <a href="../auth/ubah-password.php" class="btn btn-navy">
-                <i class="bi bi-key"></i> Ubah / Lupa Password
+                <i class="bi bi-key"></i> Ubah Password
             </a>
         </div>
     </div>

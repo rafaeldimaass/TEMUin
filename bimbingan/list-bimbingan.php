@@ -57,7 +57,7 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 
     <a href="../user-dosen/list-bimbingan.php"
-       class="btn btn-navy">
+       class="btn btn-navy" style="font-size: 13px;">
         Kembali ke Pengajuan
     </a>
 </div>
