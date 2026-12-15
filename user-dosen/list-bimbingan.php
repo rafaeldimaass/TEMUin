@@ -18,6 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aksi = $_POST['aksi'] ?? '';
 
     try {
+
+        // Buka atau tutup penerimaan bimbingan
         if ($aksi === 'tutup' || $aksi === 'buka') {
 
             $statusKetersediaanBaru = ($aksi === 'tutup')
@@ -54,10 +56,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($pengajuanId && $statusBaru) {
+
+            $pdo->beginTransaction();
+
+            // Untuk penerimaan, kunci profil dosen terlebih dahulu
+            if ($statusBaru === 'diterima') {
+
+                $stmtLock = $pdo->prepare("
+                    SELECT COALESCE(kuota_bimbingan, 3)
+                    FROM profil_dosen
+                    WHERE user_id = :dosen_id
+                    FOR UPDATE
+                ");
+
+                $stmtLock->execute([
+                    ':dosen_id' => $dosenId
+                ]);
+
+                $kuotaMaksimal = $stmtLock->fetchColumn();
+
+                if ($kuotaMaksimal === false) {
+                    throw new Exception("Profil dosen tidak ditemukan.");
+                }
+
+                // Periksa status pengajuan
+                $stmtCek = $pdo->prepare("
+                    SELECT status
+                    FROM pengajuan_bimbingan
+                    WHERE id = :id
+                    AND dosen_id = :dosen_id
+                    FOR UPDATE
+                ");
+
+                $stmtCek->execute([
+                    ':id' => $pengajuanId,
+                    ':dosen_id' => $dosenId
+                ]);
+
+                $statusLama = $stmtCek->fetchColumn();
+
+                if (
+                    !in_array(
+                        strtolower(trim((string)$statusLama)),
+                        ['menunggu', 'pending'],
+                        true
+                    )
+                ) {
+                    throw new Exception(
+                        "Pengajuan tidak ditemukan atau sudah diproses."
+                    );
+                }
+
+                // Hitung tim yang sudah diterima
+                $stmtHitung = $pdo->prepare("
+                    SELECT COUNT(DISTINCT tim_id)
+                    FROM pengajuan_bimbingan
+                    WHERE dosen_id = :dosen_id
+                    AND LOWER(TRIM(status)) = 'diterima'
+                ");
+
+                $stmtHitung->execute([
+                    ':dosen_id' => $dosenId
+                ]);
+
+                $kuotaTerisi = (int) $stmtHitung->fetchColumn();
+
+                // Cegah penerimaan jika kuota penuh
+                if ($kuotaTerisi >= (int)$kuotaMaksimal) {
+                    throw new Exception(
+                        "Kuota bimbingan sudah penuh. Pengajuan tidak dapat diterima."
+                    );
+                }
+            }
+
+            // Perbarui status pengajuan
             $stmtUpdate = $pdo->prepare("
                 UPDATE pengajuan_bimbingan
                 SET status = :status
-                WHERE id = :id AND dosen_id = :dosen_id
+                WHERE id = :id
+                AND dosen_id = :dosen_id
+                AND LOWER(TRIM(status)) IN ('menunggu', 'pending')
             ");
 
             $stmtUpdate->execute([
@@ -66,12 +144,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ':dosen_id' => $dosenId
             ]);
 
+            if ($stmtUpdate->rowCount() === 0) {
+                throw new Exception(
+                    "Pengajuan tidak ditemukan atau sudah diproses."
+                );
+            }
+
+            $pdo->commit();
+
             header("Location: list-bimbingan.php?status_updated=1");
             exit;
         }
 
-    } catch (PDOException $e) {
-        $errorMsg = "Gagal memperbarui data: " . $e->getMessage();
+    } catch (Throwable $e) {
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        $errorMsg = $e->getMessage();
     }
 }
 
@@ -81,17 +172,45 @@ require_once __DIR__ . '/../includes/header.php';
 
 // 2. Ambil data ketersediaan dosen (fallback aman jika kolom/tabel belum lengkap)
 $statusKetersediaan = 'terbuka';
+$kuotaMaksimal = 3;
+$kuotaTerisi = 0;
 $kuotaTersisa = 3;
+
 try {
-    $stmtDosen = $pdo->prepare("SELECT status_bimbingan, kuota_bimbingan FROM profil_dosen WHERE user_id = ?");
+    $stmtDosen = $pdo->prepare("
+        SELECT
+            status_bimbingan,
+            kuota_bimbingan
+        FROM profil_dosen
+        WHERE user_id = ?
+    ");
+
     $stmtDosen->execute([$dosenId]);
     $dataDosen = $stmtDosen->fetch(PDO::FETCH_ASSOC);
+
     if ($dataDosen) {
         $statusKetersediaan = $dataDosen['status_bimbingan'] ?? 'terbuka';
-        $kuotaTersisa = $dataDosen['kuota_bimbingan'] ?? 3;
+        $kuotaMaksimal = (int) ($dataDosen['kuota_bimbingan'] ?? 3);
     }
+
+    // Hitung jumlah tim yang pengajuannya sudah diterima
+    $stmtKuota = $pdo->prepare("
+        SELECT COUNT(DISTINCT tim_id)
+        FROM pengajuan_bimbingan
+        WHERE dosen_id = ?
+        AND LOWER(TRIM(status)) = 'diterima'
+    ");
+
+    $stmtKuota->execute([$dosenId]);
+
+    $kuotaTerisi = (int) $stmtKuota->fetchColumn();
+
+    // Hitung sisa kuota
+    $kuotaTersisa = max(0, $kuotaMaksimal - $kuotaTerisi);
+
 } catch (PDOException $e) {
-    // Gunakan nilai default jika belum ada di database
+    error_log($e->getMessage());
+    $errorMsg = "Gagal memuat data kuota bimbingan.";
 }
 
 // 3. Ambil daftar pengajuan bimbingan untuk dosen yang sedang login
@@ -169,7 +288,14 @@ $avatarColors = ['avatar-blue', 'avatar-pink', 'avatar-orange'];
     </div>
 
     <h2 class="team-title">Status Ketersediaan: <?= ($statusKetersediaan === 'terbuka') ? 'Terbuka' : 'Ditutup' ?></h2>
-    <p class="team-desc">Kuota bimbingan tersisa: <?= (int)$kuotaTersisa ?> Tim. Anda <?= ($statusKetersediaan === 'terbuka') ? 'masih dapat menerima pengajuan baru.' : 'sedang tidak menerima pengajuan baru.' ?></p>
+    <p class="team-desc">
+        Kuota bimbingan:
+        <?= $kuotaTerisi ?>/<?= $kuotaMaksimal ?> tim terisi.
+        Tersisa <?= $kuotaTersisa ?> tim.
+        Anda <?= ($statusKetersediaan === 'terbuka')
+            ? 'masih dapat menerima pengajuan baru.'
+            : 'sedang tidak menerima pengajuan baru.' ?>
+    </p>
   </div>
 
   

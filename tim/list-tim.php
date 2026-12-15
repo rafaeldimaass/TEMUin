@@ -12,9 +12,15 @@ require_once __DIR__ . '/../includes/header.php';
 
 $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
 
-$q = $_GET['q'] ?? '';
-$sort = $_GET['sort'] ?? 'terdekat';
-$order = ($sort === 'terlama') ? 'DESC' : 'ASC';
+$q = trim($_GET['q'] ?? '');
+$sort = $_GET['sort'] ?? '';
+$kategori = trim($_GET['kategori'] ?? '');
+
+$kategoriValid = ['Lomba IT', 'Lomba Non IT'];
+
+if (!in_array($kategori, $kategoriValid, true)) {
+    $kategori = '';
+}
 
 $sql = "SELECT t.*, u.nama AS nama_ketua 
         FROM tim_lomba t 
@@ -22,11 +28,35 @@ $sql = "SELECT t.*, u.nama AS nama_ketua
         WHERE t.status_tim = 'open'";
 $params = [];
 
-if (!empty($q)) {
-  $sql .= " AND (t.nama_tim ILIKE ? OR t.nama_lomba ILIKE ? OR t.skills_dibutuhkan ILIKE ?)";
-  $params = ["%$q%", "%$q%", "%$q%"];
+// Filter pencarian
+if ($q !== '') {
+    $sql .= " AND (
+        t.nama_tim ILIKE ?
+        OR t.nama_lomba ILIKE ?
+        OR t.skills_dibutuhkan ILIKE ?
+    )";
+
+    $searchTerm = "%{$q}%";
+    $params[] = $searchTerm;
+    $params[] = $searchTerm;
+    $params[] = $searchTerm;
 }
-$sql .= " ORDER BY t.tanggal_penutupan $order";
+
+// Filter kategori
+if ($kategori !== '') {
+    $sql .= " AND LOWER(TRIM(COALESCE(t.kategori, ''))) = LOWER(?)";
+    $params[] = $kategori;
+}
+
+// Pengurutan tenggat
+if ($sort === 'terdekat') {
+    $sql .= " ORDER BY t.tanggal_penutupan ASC";
+} elseif ($sort === 'terlama') {
+    $sql .= " ORDER BY t.tanggal_penutupan DESC";
+} else {
+    $sort = '';
+    $sql .= " ORDER BY t.created_at DESC";
+}
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
@@ -57,16 +87,41 @@ $tim_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <circle cx="11" cy="11" r="8" />
         <path d="m21 21-4.3-4.3" />
       </svg>
-      <input name="q" type="search" placeholder="Cari nama tim, lomba, atau peran...">
+      <input name="q" type="search" placeholder="Cari nama tim, lomba, atau peran..." value="<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?>">
     </label>
 
     <!-- Dropdown Urutkan -->
     <label class="sort">
-      <select name="sort">
-        <option value="terdekat">Tenggat Terdekat</option>
-        <option value="terlama">Tenggat Terlama</option>
-      </select>
+        <select name="sort">
+            <option value="" <?= $sort === '' ? 'selected' : '' ?>>
+                Semua Tenggat
+            </option>
+
+            <option value="terdekat" <?= $sort === 'terdekat' ? 'selected' : '' ?>>
+                Tenggat Terdekat
+            </option>
+
+            <option value="terlama" <?= $sort === 'terlama' ? 'selected' : '' ?>>
+                Tenggat Terlama
+            </option>
+        </select>
     </label>
+
+    <label class="sort">
+    <select name="kategori">
+        <option value="" <?= $kategori === '' ? 'selected' : '' ?>>
+            Semua Kategori
+        </option>
+
+        <option value="Lomba IT" <?= $kategori === 'Lomba IT' ? 'selected' : '' ?>>
+            Lomba IT
+        </option>
+
+        <option value="Lomba Non IT" <?= $kategori === 'Lomba Non IT' ? 'selected' : '' ?>>
+            Lomba Non IT
+        </option>
+    </select>
+</label>
 
     <!-- Tombol Cari -->
     <button class="btn btn-navy toolbar-btn" type="submit">Terapkan</button>
