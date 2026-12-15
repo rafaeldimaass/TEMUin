@@ -32,7 +32,8 @@ $stmtTim = $pdo->query(
 $daftarTim = $stmtTim->fetchAll(PDO::FETCH_ASSOC);
 
 $stmtLomba = $pdo->query(
-  'SELECT u.nama AS nama_pembuat,
+  'SELECT il.id,
+          u.nama AS nama_pembuat,
           il.poster,
           il.judul,
           il.kategori,
@@ -243,7 +244,9 @@ $jumlahMenunggu = (int) $stmtMenunggu->fetchColumn();
               </td>
               <td>
                 <div class="action-cell">
-                  <a class="btn-reject" href="moderasi.php">Hapus</a>
+                  <a class="btn-reject"
+                    href="../lomba/hapus-lomba.php?id=<?= (int) $lomba['id'] ?>"
+                    onclick="return confirm('Apakah Anda yakin ingin menghapus info lomba ini? Tim yang terhubung tetap ada, tetapi tidak lagi terkait ke lomba ini.');">Hapus</a>
                 </div>
               </td>
             </tr>

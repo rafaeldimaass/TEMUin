@@ -109,9 +109,14 @@ $timTerbentuk = (int) $pdo->query('SELECT COUNT(*) FROM tim_lomba')->fetchColumn
                     <a href="edit-tim.php?id=<?= urlencode($tim['id']) ?>" class="btn-action btn-navy">
                       <i class="fas fa-edit"></i> Edit
                     </a>
-                    <a href="hapus-tim.php?id=<?= urlencode($tim['id']) ?>" class="btn-action btn-delete" onclick="return confirm('Apakah Anda yakin ingin menghapus data dosen ini?');">
-                      <i class="fas fa-trash"></i> Hapus
-                    </a>
+                    <form action="../admin/hapus-tim.php" method="POST" style="margin:0; display:flex;"
+                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus tim ini? Anggota, lamaran, dan pengajuan bimbingannya ikut terhapus.');">
+                      <input type="hidden" name="id" value="<?= (int) $tim['id'] ?>">
+                      <button type="submit" class="btn-action btn-delete"
+                        style="border:none; box-shadow:none; -webkit-appearance:none; appearance:none; font-family:inherit; line-height:inherit; cursor:pointer;">
+                        <i class="fas fa-trash"></i> Hapus
+                      </button>
+                    </form>
                   </div>
                 </td>
               </tr>

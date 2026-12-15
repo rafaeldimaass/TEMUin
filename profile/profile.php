@@ -23,6 +23,7 @@ try {
     // $stmtProfil = $pdo->prepare("SELECT * FROM {$tabelProfil} WHERE user_id = ?");
     $stmtProfil->execute([$user_id]);
     $profil = $stmtProfil->fetch(PDO::FETCH_ASSOC) ?: [];
+    $namaMahasiswa = $profil['nama'] ?? $_SESSION['nama'] ?? 'Mahasiswa';
 
     // DEBUG: Cek isi data di sini
     // echo "<pre>";

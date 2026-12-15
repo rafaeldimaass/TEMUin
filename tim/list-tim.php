@@ -14,6 +14,7 @@ $namaMahasiswa = $_SESSION['nama'] ?? 'Mahasiswa';
 
 $q = $_GET['q'] ?? '';
 $sort = $_GET['sort'] ?? 'terdekat';
+$kategori = $_GET['kategori'] ?? '';
 $order = ($sort === 'terlama') ? 'DESC' : 'ASC';
 
 $sql = "SELECT t.*, u.nama AS nama_ketua 
@@ -67,6 +68,13 @@ $tim_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <option value="terlama">Tenggat Terlama</option>
       </select>
     </label>
+    <!-- Dropdown kategori -->
+    <label class="sort">
+      <select name="kategori">
+        <option value="">Semua Kategori</option>
+        <option value="Lomba IT">Lomba IT</option>
+        <option value="Lomba Non IT">Lomba Non IT</option>
+      </select>
 
     <!-- Tombol Cari -->
     <button class="btn btn-navy toolbar-btn" type="submit">Terapkan</button>
@@ -111,6 +119,9 @@ $tim_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
           </div>
 
           <div class="body">
+            <div class="badge" style="justify-content: flex-start;">
+            <span class="badge badge-blue"><?= htmlspecialchars($tim['kategori']) ?></span>
+          </div>
             <h3><?= htmlspecialchars($tim['nama_lomba']) ?></h3>
             <p class="desc">Tim <?= htmlspecialchars($tim['nama_tim']) ?>, ketua <?= htmlspecialchars($tim['nama_ketua']) ?></p>
 

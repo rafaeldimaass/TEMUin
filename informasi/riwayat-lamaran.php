@@ -115,6 +115,9 @@ try {
 
     <?php if ($tab === 'tim'): ?>
         <?php if (!empty($riwayat_tim)): ?>
+        <div class="btn-management" style="margin-bottom: 16px; justify-content: flex-end; display: flex;">
+        <a href="../tim/buat-tim.php" class="btn btn-navy" style="padding: 8px 12px; font-size: 13px;">Buat Tim Baru</a>
+     </div>
             <div class="table-responsive">
                 <table class="riwayat-table">
                     <thead>

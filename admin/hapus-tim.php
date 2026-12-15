@@ -11,7 +11,7 @@ if (
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: dashboard.php');
+    header('Location: ../tim/data-tim.php');
     exit;
 }
 
@@ -20,7 +20,7 @@ require_once '../includes/koneksi.php';
 $idTim = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
 if (!$idTim || $idTim < 1) {
-    header('Location: dashboard.php?hapus=invalid');
+    header('Location: ../tim/data-tim.php?hapus=invalid');
     exit;
 }
 
@@ -32,9 +32,9 @@ try {
     $stmt->execute([':id' => $idTim]);
 
     if ($stmt->rowCount() > 0) {
-        header('Location: dashboard.php?hapus=berhasil');
+        header('Location: ../tim/data-tim.php?hapus=berhasil');
     } else {
-        header('Location: dashboard.php?hapus=tidak_ditemukan');
+        header('Location: ../tim/data-tim.php?hapus=tidak_ditemukan');
     }
 
     exit;
@@ -42,6 +42,6 @@ try {
 } catch (PDOException $e) {
     error_log($e->getMessage());
 
-    header('Location: dashboard.php?hapus=gagal');
+    header('Location: ../tim/data-tim.php?hapus=gagal');
     exit;
 }
