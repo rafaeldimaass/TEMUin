@@ -385,10 +385,10 @@ $avatarColors = ['avatar-blue', 'avatar-pink', 'avatar-orange'];
               </td>
               <td data-label="Aksi">
                 <?php if ($status === 'menunggu' || $status === 'pending'): ?>
-                  <form method="POST" class="action-cell" style="margin: 0;">
+                  <form method="POST" class="action-buttons" style="margin: 0;">
                     <input type="hidden" name="pengajuan_id" value="<?= (int)$item['id'] ?>">
-                    <button type="submit" name="aksi" value="terima" class="btn btn-navy">Terima</button>
-                    <button type="submit" name="aksi" value="tolak" class="btn-reject">Tolak</button>
+                    <button type="submit" name="aksi" value="terima" class="btn-action btn-navy">Terima</button>
+                    <button type="submit" name="aksi" value="tolak" class="btn-actionbtn-reject">Tolak</button>
                   </form>
                 <?php elseif ($status === 'diterima'): ?>
                   <span class="badge badge-green">Diterima</span>

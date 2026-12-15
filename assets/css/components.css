@@ -87,7 +87,7 @@
 .sub svg { width: 16px; height: 16px; flex: none; color: var(--orange); }
 .desc {
   margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 
 /* --- TAGS & CHIPS --- */

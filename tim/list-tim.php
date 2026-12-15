@@ -109,22 +109,13 @@ $tim_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </label>
     <!-- Dropdown kategori -->
     <label class="sort">
-      <select name="kategori">
-        <option value="">Semua Kategori</option>
-        <option value="Lomba IT">Lomba IT</option>
-        <option value="Lomba Non IT">Lomba Non IT</option>
-      </select>
-
-    <label class="sort">
     <select name="kategori">
         <option value="" <?= $kategori === '' ? 'selected' : '' ?>>
             Semua Kategori
         </option>
-
         <option value="Lomba IT" <?= $kategori === 'Lomba IT' ? 'selected' : '' ?>>
             Lomba IT
         </option>
-
         <option value="Lomba Non IT" <?= $kategori === 'Lomba Non IT' ? 'selected' : '' ?>>
             Lomba Non IT
         </option>
