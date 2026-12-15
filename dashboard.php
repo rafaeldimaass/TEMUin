@@ -198,6 +198,9 @@ try {
           </div>
 
           <div class="body">
+            <div class="badge" style="justify-content: flex-start;">
+            <span class="badge badge-blue"><?= htmlspecialchars($team['kategori']) ?></span>
+          </div>
             <h3><?= htmlspecialchars($team['nama_lomba']) ?></h3>
             <div class="team-meta-info" style="display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; font-size: 15px; font-weight: 700;">
               <span style="font-size: 17px;">👥</span>

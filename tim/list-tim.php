@@ -22,6 +22,7 @@ if (!in_array($kategori, $kategoriValid, true)) {
     $kategori = '';
 }
 
+
 $sql = "SELECT t.*, u.nama AS nama_ketua 
         FROM tim_lomba t 
         JOIN users u ON t.ketua_id = u.id 
@@ -106,6 +107,13 @@ $tim_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </option>
         </select>
     </label>
+    <!-- Dropdown kategori -->
+    <label class="sort">
+      <select name="kategori">
+        <option value="">Semua Kategori</option>
+        <option value="Lomba IT">Lomba IT</option>
+        <option value="Lomba Non IT">Lomba Non IT</option>
+      </select>
 
     <label class="sort">
     <select name="kategori">
@@ -166,6 +174,9 @@ $tim_list = $stmt->fetchAll(PDO::FETCH_ASSOC);
           </div>
 
           <div class="body">
+            <div class="badge" style="justify-content: flex-start;">
+            <span class="badge badge-blue"><?= htmlspecialchars($tim['kategori']) ?></span>
+          </div>
             <h3><?= htmlspecialchars($tim['nama_lomba']) ?></h3>
             <p class="desc">Tim <?= htmlspecialchars($tim['nama_tim']) ?>, ketua <?= htmlspecialchars($tim['nama_ketua']) ?></p>
 

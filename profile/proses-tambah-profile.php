@@ -101,6 +101,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
 
         $pdo->commit();
+        // Perbarui nama di session supaya header langsung menampilkan nama baru
+        $_SESSION['nama'] = trim($nama);
 
         // Redirect kembali ke halaman profil dengan status sukses
         header('Location: profile.php?status=success');
